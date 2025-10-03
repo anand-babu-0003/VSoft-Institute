@@ -30,20 +30,28 @@ export default function AdminLayout({
           if (userDoc.exists() && userDoc.data().role === 'admin') {
             setIsAdmin(true);
           } else {
-            router.push("/login");
+            // If user is not admin, redirect to their dashboard or home
+            const role = userDoc.exists() ? userDoc.data().role : '';
+            if (role === 'instructor') {
+                router.push('/instructor');
+            } else if (role === 'student') {
+                router.push('/student');
+            } else {
+                router.push('/');
+            }
           }
           setIsLoading(false);
         };
         checkAdmin();
     } else if (!isUserLoading && !user) {
-        router.push("/login");
+        router.push("/admin/login");
     }
   }, [user, isUserLoading, router, firestore]);
 
   const handleLogout = async () => {
     if(auth) {
         await signOut(auth);
-        router.push('/login');
+        router.push('/admin/login');
     }
   };
 

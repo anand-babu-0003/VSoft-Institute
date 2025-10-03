@@ -38,8 +38,9 @@ export default function LoginPage() {
         const userData = userDoc.data();
         switch (userData.role) {
             case 'admin':
-                router.push('/admin');
-                break;
+                // Admins should use the dedicated admin login
+                await auth.signOut();
+                throw new Error("Admins must log in through the admin portal.");
             case 'instructor':
                 router.push('/instructor');
                 break;
@@ -67,9 +68,9 @@ export default function LoginPage() {
     <div className="flex items-center justify-center min-h-screen bg-secondary">
       <Card className="mx-auto max-w-sm">
         <CardHeader>
-          <CardTitle className="text-2xl">Login</CardTitle>
+          <CardTitle className="text-2xl">User Login</CardTitle>
           <CardDescription>
-            Enter your email below to login to your account
+            Enter your email below to login to your account.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -102,11 +103,19 @@ export default function LoginPage() {
             </Button>
           </form>
         </CardContent>
-        <CardFooter className="text-center text-sm">
-            Don&apos;t have an account?{' '}
-            <Link href="/register" className="underline ml-1">
-                Sign up
-            </Link>
+        <CardFooter className="text-sm flex flex-col items-center gap-2">
+            <div>
+              <span>Don&apos;t have an account? </span>
+              <Link href="/register" className="underline">
+                  Sign up
+              </Link>
+            </div>
+             <div>
+              <span>Are you an admin? </span>
+              <Link href="/admin/login" className="underline">
+                  Login here
+              </Link>
+            </div>
         </CardFooter>
       </Card>
     </div>

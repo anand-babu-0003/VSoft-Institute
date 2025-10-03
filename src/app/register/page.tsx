@@ -4,7 +4,7 @@
 import { useState } from 'react';
 import { useAuth, useFirebase } from '@/firebase/provider';
 import { useRouter } from 'next/navigation';
-import { createUserWithEmailAndPassword } from 'firebase/auth';
+import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -31,10 +31,21 @@ export default function RegisterPage() {
         toast({ title: "Error", description: "Firebase not initialized", variant: "destructive" });
         return;
     }
+    if (role === 'admin') {
+      toast({
+        title: "Registration Failed",
+        description: "Admin registration is not allowed from this form.",
+        variant: "destructive",
+      });
+      return;
+    }
     try {
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;
       
+      // Update user's profile with display name
+      await updateProfile(user, { displayName: name });
+
       // Add user to 'users' collection
       await setDoc(doc(firestore, "users", user.uid), {
         uid: user.uid,
@@ -51,9 +62,6 @@ export default function RegisterPage() {
 
       // Redirect based on role
       switch (role) {
-        case 'admin':
-            router.push('/admin');
-            break;
         case 'instructor':
             router.push('/instructor');
             break;
@@ -118,7 +126,7 @@ export default function RegisterPage() {
               />
             </div>
              <div className="grid gap-2">
-                <Label htmlFor="role">Role</Label>
+                <Label htmlFor="role">I am a</Label>
                 <Select onValueChange={(value: UserRole) => setRole(value)} defaultValue={role}>
                     <SelectTrigger id="role">
                         <SelectValue placeholder="Select a role" />
@@ -126,7 +134,6 @@ export default function RegisterPage() {
                     <SelectContent>
                         <SelectItem value="student">Student</SelectItem>
                         <SelectItem value="instructor">Instructor</SelectItem>
-                        <SelectItem value="admin">Admin</SelectItem>
                     </SelectContent>
                 </Select>
             </div>
