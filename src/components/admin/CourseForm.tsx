@@ -1,3 +1,4 @@
+
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -21,6 +22,7 @@ const formSchema = z.object({
   category: z.string().min(2, "Category is required."),
   description: z.string().min(10, "Description must be at least 10 characters."),
   longDescription: z.string().min(20, "Long description must be at least 20 characters."),
+  prising: z.coerce.number().min(0, "Price must be a positive number."),
   duration: z.string().min(2, "Duration is required."),
   rating: z.coerce.number().min(0).max(5),
   startDate: z.string().min(1, "Start date is required"),
@@ -44,11 +46,13 @@ export function CourseForm({ course, onSubmit }: CourseFormProps) {
       instructorId: course.instructorId || '',
       imageId: course.imageId || '',
       startDate: course.startDate ? new Date(course.startDate).toISOString().split('T')[0] : '',
+      prising: course.prising || 0,
   } : {
       title: "",
       category: "",
       description: "",
       longDescription: "",
+      prising: 0,
       duration: "",
       rating: 0,
       startDate: "",
@@ -65,6 +69,7 @@ export function CourseForm({ course, onSubmit }: CourseFormProps) {
   const handleSubmit = (values: CourseFormValues) => {
     const finalValues = {
         ...values,
+        image: course?.image || '', // Preserve existing image or set empty
         syllabus: course?.syllabus || [], // Preserve existing syllabus or set empty
     };
     onSubmit(finalValues as any);
@@ -131,6 +136,19 @@ export function CourseForm({ course, onSubmit }: CourseFormProps) {
         />
         <div className="grid grid-cols-2 gap-4">
             <FormField
+                control={form.control}
+                name="prising"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>Price</FormLabel>
+                    <FormControl>
+                        <Input type="number" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                    </FormItem>
+                )}
+            />
+            <FormField
             control={form.control}
             name="duration"
             render={({ field }) => (
@@ -143,6 +161,8 @@ export function CourseForm({ course, onSubmit }: CourseFormProps) {
                 </FormItem>
             )}
             />
+        </div>
+         <div className="grid grid-cols-2 gap-4">
             <FormField
             control={form.control}
             name="rating"
@@ -156,8 +176,6 @@ export function CourseForm({ course, onSubmit }: CourseFormProps) {
                 </FormItem>
             )}
             />
-        </div>
-         <div className="grid grid-cols-2 gap-4">
             <FormField
             control={form.control}
             name="startDate"
@@ -171,7 +189,8 @@ export function CourseForm({ course, onSubmit }: CourseFormProps) {
                 </FormItem>
             )}
             />
-            <FormField
+        </div>
+        <FormField
             control={form.control}
             name="tags"
             render={({ field }) => (
@@ -184,7 +203,6 @@ export function CourseForm({ course, onSubmit }: CourseFormProps) {
                 </FormItem>
             )}
             />
-        </div>
         <Button type="submit">
           {course ? "Update Course" : "Create Course"}
         </Button>

@@ -1,6 +1,7 @@
+
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
-import { getFullCourseDetails, getInstructorById, getCourseById } from '@/lib/data';
+import { getFullCourseDetails } from '@/lib/data';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -13,12 +14,11 @@ import {
   Clock,
   Calendar,
   Star,
-  User,
   Share2,
   BookOpen,
   Tag,
+  DollarSign,
 } from 'lucide-react';
-import Link from 'next/link';
 
 export async function generateStaticParams() {
     const { courses } = await import('@/lib/data');
@@ -34,7 +34,7 @@ export default function CourseDetailPage({ params }: { params: { id: string } })
     notFound();
   }
   
-  const { title, longDescription, imageUrl, imageHint, category, rating, duration, startDate, tags, syllabus, instructor } = courseDetails;
+  const { title, longDescription, imageUrl, imageHint, category, rating, duration, startDate, tags, syllabus, instructor, prising } = courseDetails;
 
   return (
     <div className="bg-secondary">
@@ -126,6 +126,12 @@ export default function CourseDetailPage({ params }: { params: { id: string } })
                     ) : (
                         <p className="mt-4 text-muted-foreground">Instructor details not available.</p>
                     )}
+                </div>
+                <div className="rounded-lg border bg-card p-6 text-card-foreground">
+                    <div className="flex items-center justify-between">
+                        <h3 className="font-headline text-xl font-semibold">Course Fee</h3>
+                        <p className="text-2xl font-bold text-primary">${prising}</p>
+                    </div>
                 </div>
                 <Button size="lg" className="w-full bg-accent hover:bg-accent/90 text-accent-foreground">
                     Enroll Now

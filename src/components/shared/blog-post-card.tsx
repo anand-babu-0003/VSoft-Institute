@@ -1,3 +1,4 @@
+
 import Image from "next/image";
 import Link from "next/link";
 import { getInstructorById } from "@/lib/data";
@@ -6,17 +7,10 @@ import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Calendar } from "lucide-react";
+import type { BlogPost } from "@/lib/types";
 
 interface BlogPostCardProps {
-  post: {
-    id: string;
-    title: string;
-    excerpt: string;
-    imageId: string;
-    authorId: string;
-    tags: string[];
-    publishedAt: string;
-  };
+  post: BlogPost;
 }
 
 export function BlogPostCard({ post }: BlogPostCardProps) {

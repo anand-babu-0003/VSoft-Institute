@@ -1,4 +1,5 @@
-import type { Banner, Course, Instructor, BlogPost, Testimonial, CourseCategory } from './types';
+
+import type { Banner, Course, Instructor, BlogPost, Testimonial } from './types';
 import { PlaceHolderImages } from './placeholder-images';
 
 const findImage = (id: string) => {
@@ -9,10 +10,10 @@ const findImageHint = (id: string) => {
 }
 
 export const instructors: Instructor[] = [
-  { id: 'instr-1', name: 'John Doe', bio: 'Expert in full-stack development with over 10 years of experience building scalable web applications.', imageId: 'trainer-1', specialization: 'Full Stack Development' },
-  { id: 'instr-2', name: 'Jane Smith', bio: 'A certified ethical hacker and cybersecurity professional dedicated to making the digital world safer.', imageId: 'trainer-2', specialization: 'Cyber Security' },
-  { id: 'instr-3', name: 'Peter Jones', bio: 'AI and Machine Learning enthusiast with a passion for data-driven solutions and intelligent systems.', imageId: 'trainer-3', specialization: 'AI & Machine Learning' },
-  { id: 'instr-4', name: 'Emily White', bio: 'Cloud architect specializing in AWS and Azure, helping businesses leverage the power of the cloud.', imageId: 'trainer-4', specialization: 'Cloud Computing' },
+  { id: 'instr-1', name: 'John Doe', bio: 'Expert in full-stack development with over 10 years of experience building scalable web applications.', photoUrl: findImage('trainer-1'), imageId: 'trainer-1', specialization: 'Full Stack Development' },
+  { id: 'instr-2', name: 'Jane Smith', bio: 'A certified ethical hacker and cybersecurity professional dedicated to making the digital world safer.', photoUrl: findImage('trainer-2'), imageId: 'trainer-2', specialization: 'Cyber Security' },
+  { id: 'instr-3', name: 'Peter Jones', bio: 'AI and Machine Learning enthusiast with a passion for data-driven solutions and intelligent systems.', photoUrl: findImage('trainer-3'), imageId: 'trainer-3', specialization: 'AI & Machine Learning' },
+  { id: 'instr-4', name: 'Emily White', bio: 'Cloud architect specializing in AWS and Azure, helping businesses leverage the power of the cloud.', photoUrl: findImage('trainer-4'), imageId: 'trainer-4', specialization: 'Cloud Computing' },
 ];
 
 export const courses: Course[] = [
@@ -22,10 +23,12 @@ export const courses: Course[] = [
     category: 'Full Stack',
     description: 'Master front-end and back-end technologies to build complete web applications.',
     longDescription: 'This comprehensive course covers everything you need to become a full-stack developer. You will learn to build dynamic, data-driven web applications using modern technologies like React for the frontend and Node.js for the backend. We will cover HTML, CSS, JavaScript, databases, REST APIs, and deployment.',
+    prising: 499,
     duration: '12 Weeks',
     rating: 4.8,
-    startDate: 'October 1, 2024',
+    startDate: '2024-10-01',
     instructorId: 'instr-1',
+    image: findImage('course-full-stack'),
     imageId: 'course-full-stack',
     tags: ['React', 'Node.js', 'JavaScript', 'WebDev'],
     syllabus: [
@@ -41,10 +44,12 @@ export const courses: Course[] = [
     category: 'Cyber Security',
     description: 'Learn to protect systems and networks from digital attacks. Become a certified expert.',
     longDescription: 'In an increasingly digital world, cybersecurity is more important than ever. This course provides hands-on training in ethical hacking, penetration testing, network security, and cryptography. You will learn to identify vulnerabilities, mitigate risks, and respond to security incidents.',
+    prising: 699,
     duration: '16 Weeks',
     rating: 4.9,
-    startDate: 'October 15, 2024',
+    startDate: '2024-10-15',
     instructorId: 'instr-2',
+    image: findImage('course-cyber-security'),
     imageId: 'course-cyber-security',
     tags: ['Ethical Hacking', 'Pen Testing', 'Network Security'],
      syllabus: [
@@ -60,10 +65,12 @@ export const courses: Course[] = [
     category: 'AI & ML',
     description: 'Dive into the world of artificial intelligence and build intelligent models.',
     longDescription: 'Unlock the power of data with our AI and Machine Learning course. Starting from the basics of Python and statistics, you will progress to building and evaluating complex machine learning models. Topics include supervised and unsupervised learning, deep learning with neural networks, and natural language processing.',
+    prising: 599,
     duration: '14 Weeks',
     rating: 4.7,
-    startDate: 'November 1, 2024',
+    startDate: '2024-11-01',
     instructorId: 'instr-3',
+    image: findImage('course-ai-ml'),
     imageId: 'course-ai-ml',
     tags: ['Python', 'TensorFlow', 'Data Science'],
     syllabus: [
@@ -79,10 +86,12 @@ export const courses: Course[] = [
     category: 'Cloud Computing',
     description: 'Become proficient in cloud services and architecture with Amazon Web Services.',
     longDescription: 'This course is your path to becoming an AWS certified professional. We cover core AWS services, including EC2, S3, RDS, and Lambda. You will learn to design, deploy, and manage scalable, fault-tolerant, and highly available systems on the AWS cloud. The curriculum is aligned with the AWS Certified Solutions Architect exam.',
+    prising: 450,
     duration: '10 Weeks',
     rating: 4.8,
-    startDate: 'September 20, 2024',
+    startDate: '2024-09-20',
     instructorId: 'instr-4',
+    image: findImage('course-cloud-computing'),
     imageId: 'course-cloud-computing',
     tags: ['AWS', 'Cloud', 'DevOps'],
     syllabus: [
@@ -98,10 +107,12 @@ export const courses: Course[] = [
     category: 'Data Science',
     description: 'Extract insights and knowledge from data using scientific methods and algorithms.',
     longDescription: 'This course provides a complete introduction to the field of data science. You will learn how to collect, clean, and analyze data, build predictive models, and communicate your findings effectively. The curriculum is hands-on, with projects that use real-world datasets.',
+    prising: 550,
     duration: '12 Weeks',
     rating: 4.7,
-    startDate: 'November 10, 2024',
+    startDate: '2024-11-10',
     instructorId: 'instr-3',
+    image: findImage('course-data-science'),
     imageId: 'course-data-science',
     tags: ['Python', 'Pandas', 'Scikit-learn', 'Statistics'],
     syllabus: [
@@ -117,10 +128,12 @@ export const courses: Course[] = [
     category: 'DevOps',
     description: 'Automate software development and infrastructure management with DevOps practices.',
     longDescription: 'Bridge the gap between development and operations. This course covers the culture, tools, and practices of DevOps. You will learn about CI/CD pipelines, containerization with Docker, orchestration with Kubernetes, and infrastructure automation with tools like Ansible and Terraform.',
+    prising: 650,
     duration: '11 Weeks',
     rating: 4.9,
-    startDate: 'October 25, 2024',
+    startDate: '2024-10-25',
     instructorId: 'instr-4',
+    image: findImage('course-devops'),
     imageId: 'course-devops',
     tags: ['CI/CD', 'Docker', 'Kubernetes', 'Automation'],
     syllabus: [
@@ -139,9 +152,10 @@ export const blogPosts: BlogPost[] = [
     excerpt: 'Serverless computing is changing the way we build applications. Discover the benefits, challenges, and key players in this exciting domain.',
     content: 'Serverless computing allows developers to build and run applications without thinking about servers. It offers automatic scaling, pay-per-use pricing, and reduced operational overhead. This article explores the fundamentals of serverless architecture, compares major providers like AWS Lambda and Google Cloud Functions, and provides a practical guide to building your first serverless application.',
     authorId: 'instr-4',
+    image: findImage('blog-1'),
     imageId: 'blog-1',
     tags: ['Serverless', 'Cloud', 'DevOps'],
-    publishedAt: 'September 1, 2024',
+    publishedAt: '2024-09-01',
   },
   {
     id: 'blog-2',
@@ -149,9 +163,10 @@ export const blogPosts: BlogPost[] = [
     excerpt: 'In today\'s digital age, cybersecurity is paramount. Learn about the most common threats and how you can protect yourself and your organization.',
     content: 'From phishing scams to ransomware attacks, the landscape of cyber threats is constantly evolving. This post breaks down five of the most prevalent threats targeting individuals and businesses today. We will explain how they work and provide actionable steps and best practices to bolster your defenses and stay safe online.',
     authorId: 'instr-2',
+    image: findImage('blog-2'),
     imageId: 'blog-2',
     tags: ['Cyber Security', 'Threats', 'Prevention'],
-    publishedAt: 'August 22, 2024',
+    publishedAt: '2024-08-22',
   },
   {
     id: 'blog-3',
@@ -159,16 +174,17 @@ export const blogPosts: BlogPost[] = [
     excerpt: 'JavaScript is the language of the web, but modern development relies on frameworks. Here\'s why mastering a framework like React or Vue is crucial for your career.',
     content: 'While vanilla JavaScript is powerful, frameworks like React, Vue, and Angular provide structure, efficiency, and scalability for large applications. This article discusses the role of frameworks in modern web development, compares the most popular options, and explains how learning one can significantly boost your productivity and career prospects.',
     authorId: 'instr-1',
+    image: findImage('blog-3'),
     imageId: 'blog-3',
     tags: ['JavaScript', 'React', 'WebDev', 'Career'],
-    publishedAt: 'August 15, 2024',
+    publishedAt: '2024-08-15',
   },
 ];
 
 export const testimonials: Testimonial[] = [
-  { id: 'test-1', name: 'Alex Johnson', role: 'Software Engineer at Google', text: 'VSoft\'s Full Stack course was a game-changer for my career. The hands-on projects and expert instructors gave me the confidence to ace my interviews.', imageId: 'testimonial-1', rating: 5 },
-  { id: 'test-2', name: 'Samantha Lee', role: 'Security Analyst at Microsoft', text: 'The Cyber Security program is top-notch. I went from a beginner to a confident security professional, and the certification was a huge plus.', imageId: 'testimonial-2', rating: 5 },
-  { id: 'test-3', name: 'David Chen', role: 'Data Scientist at Amazon', text: 'I highly recommend the AI & ML course. The curriculum is relevant, and the instructors are incredibly knowledgeable and supportive.', imageId: 'testimonial-3', rating: 5 },
+  { id: 'test-1', name: 'Alex Johnson', role: 'Software Engineer at Google', text: 'VSoft\'s Full Stack course was a game-changer for my career. The hands-on projects and expert instructors gave me the confidence to ace my interviews.', photoUrl: findImage('testimonial-1'), imageId: 'testimonial-1', rating: 5 },
+  { id: 'test-2', name: 'Samantha Lee', role: 'Security Analyst at Microsoft', text: 'The Cyber Security program is top-notch. I went from a beginner to a confident security professional, and the certification was a huge plus.', photoUrl: findImage('testimonial-2'), imageId: 'testimonial-2', rating: 5 },
+  { id: 'test-3', name: 'David Chen', role: 'Data Scientist at Amazon', text: 'I highly recommend the AI & ML course. The curriculum is relevant, and the instructors are incredibly knowledgeable and supportive.', photoUrl: findImage('testimonial-3'), imageId: 'testimonial-3', rating: 5 },
 ];
 
 export const banners: Banner[] = [
@@ -195,11 +211,11 @@ export const getFullCourseDetails = (courseId: string) => {
         ...course,
         imageUrl,
         imageHint,
-        instructor: {
+        instructor: instructor ? {
             ...instructor,
             imageUrl: instructorImageUrl,
             imageHint: instructorImageHint,
-        }
+        } : undefined
     }
 }
 
@@ -210,11 +226,14 @@ export const getFullBlogDetails = (blogId: string) => {
     const instructor = getInstructorById(post.authorId);
     const imageUrl = findImage(post.imageId);
     const imageHint = findImageHint(post.imageId);
+    const authorImage = instructor ? PlaceHolderImages.find((img) => img.id === instructor.imageId) : null;
+
 
     return {
         ...post,
         imageUrl,
         imageHint,
-        author: instructor
+        author: instructor,
+        authorImage,
     }
 }

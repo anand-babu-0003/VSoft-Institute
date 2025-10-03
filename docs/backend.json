@@ -1,15 +1,11 @@
+
 {
   "entities": {
     "Course": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Course",
       "type": "object",
       "description": "Represents a course offered by VSoft Institute.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Course entity."
-        },
         "title": {
           "type": "string",
           "description": "Title of the course."
@@ -21,6 +17,10 @@
         "description": {
           "type": "string",
           "description": "Detailed description of the course."
+        },
+        "prising": {
+          "type": "number",
+          "description": "Price of the course."
         },
         "duration": {
           "type": "string",
@@ -53,10 +53,10 @@
         }
       },
       "required": [
-        "id",
         "title",
         "category",
         "description",
+        "prising",
         "duration",
         "rating",
         "startDate",
@@ -66,15 +66,10 @@
       ]
     },
     "Instructor": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Instructor",
       "type": "object",
       "description": "Represents an instructor at VSoft Institute.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Instructor entity."
-        },
         "name": {
           "type": "string",
           "description": "Name of the instructor."
@@ -94,7 +89,6 @@
         }
       },
       "required": [
-        "id",
         "name",
         "bio",
         "photoUrl",
@@ -102,15 +96,10 @@
       ]
     },
     "Batch": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Batch",
       "type": "object",
       "description": "Represents a batch of students enrolled in a course.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Batch entity."
-        },
         "courseId": {
           "type": "string",
           "description": "Reference to Course. (Relationship: Course 1:N Batch)"
@@ -134,7 +123,6 @@
         }
       },
       "required": [
-        "id",
         "courseId",
         "startDate",
         "mode",
@@ -143,15 +131,10 @@
       ]
     },
     "BlogPost": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "BlogPost",
       "type": "object",
       "description": "Represents a blog post on the VSoft Institute website.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the BlogPost entity."
-        },
         "title": {
           "type": "string",
           "description": "Title of the blog post."
@@ -187,7 +170,6 @@
         }
       },
       "required": [
-        "id",
         "title",
         "content",
         "excerpt",
@@ -198,15 +180,10 @@
       ]
     },
     "Testimonial": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Testimonial",
       "type": "object",
       "description": "Represents a testimonial from a student or client.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Testimonial entity."
-        },
         "name": {
           "type": "string",
           "description": "Name of the person giving the testimonial."
@@ -230,7 +207,6 @@
         }
       },
       "required": [
-        "id",
         "name",
         "role",
         "text",
@@ -239,15 +215,10 @@
       ]
     },
     "Enquiry": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Enquiry",
       "type": "object",
       "description": "Represents an enquiry submitted by a user.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Enquiry entity."
-        },
         "name": {
           "type": "string",
           "description": "Name of the person submitting the enquiry."
@@ -276,7 +247,6 @@
         }
       },
       "required": [
-        "id",
         "name",
         "email",
         "phone",
@@ -286,15 +256,10 @@
       ]
     },
     "User": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "User",
       "type": "object",
       "description": "Represents a user of the VSoft Institute website.",
       "properties": {
-        "uid": {
-          "type": "string",
-          "description": "Unique identifier for the User entity (Firebase UID)."
-        },
         "name": {
           "type": "string",
           "description": "Name of the user."
@@ -317,7 +282,6 @@
         }
       },
       "required": [
-        "uid",
         "name",
         "email",
         "role",
@@ -325,15 +289,10 @@
       ]
     },
     "Banner": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Banner",
       "type": "object",
       "description": "Represents a banner displayed on the homepage carousel.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Banner entity."
-        },
         "imageUrl": {
           "type": "string",
           "description": "URL of the banner image.",
@@ -350,7 +309,6 @@
         }
       },
       "required": [
-        "id",
         "imageUrl",
         "headline",
         "link"
@@ -364,152 +322,53 @@
     ]
   },
   "firestore": {
-    "structure": [
-      {
-        "path": "/courses/{courseId}",
-        "definition": {
-          "entityName": "Course",
-          "schema": {
-            "$ref": "#/backend/entities/Course"
-          },
-          "description": "Stores course information.",
-          "params": [
-            {
-              "name": "courseId",
-              "description": "Unique identifier for the course."
-            }
-          ]
-        }
+    "/courses/{courseId}": {
+      "schema": {
+        "$ref": "#/entities/Course"
       },
-      {
-        "path": "/instructors/{instructorId}",
-        "definition": {
-          "entityName": "Instructor",
-          "schema": {
-            "$ref": "#/backend/entities/Instructor"
-          },
-          "description": "Stores instructor profiles.",
-          "params": [
-            {
-              "name": "instructorId",
-              "description": "Unique identifier for the instructor."
-            }
-          ]
-        }
+      "description": "Stores course information."
+    },
+    "/instructors/{instructorId}": {
+      "schema": {
+        "$ref": "#/entities/Instructor"
       },
-      {
-        "path": "/batches/{batchId}",
-        "definition": {
-          "entityName": "Batch",
-          "schema": {
-            "$ref": "#/backend/entities/Batch"
-          },
-          "description": "Stores batch information for courses.",
-          "params": [
-            {
-              "name": "batchId",
-              "description": "Unique identifier for the batch."
-            }
-          ]
-        }
+      "description": "Stores instructor profiles."
+    },
+    "/batches/{batchId}": {
+      "schema": {
+        "$ref": "#/entities/Batch"
       },
-      {
-        "path": "/blog_posts/{blogPostId}",
-        "definition": {
-          "entityName": "BlogPost",
-          "schema": {
-            "$ref": "#/backend/entities/BlogPost"
-          },
-          "description": "Stores blog posts.",
-          "params": [
-            {
-              "name": "blogPostId",
-              "description": "Unique identifier for the blog post."
-            }
-          ]
-        }
+      "description": "Stores batch information for courses."
+    },
+    "/blog_posts/{blogPostId}": {
+      "schema": {
+        "$ref": "#/entities/BlogPost"
       },
-      {
-        "path": "/testimonials/{testimonialId}",
-        "definition": {
-          "entityName": "Testimonial",
-          "schema": {
-            "$ref": "#/backend/entities/Testimonial"
-          },
-          "description": "Stores testimonials.",
-          "params": [
-            {
-              "name": "testimonialId",
-              "description": "Unique identifier for the testimonial."
-            }
-          ]
-        }
+      "description": "Stores blog posts."
+    },
+    "/testimonials/{testimonialId}": {
+      "schema": {
+        "$ref": "#/entities/Testimonial"
       },
-      {
-        "path": "/enquiries/{enquiryId}",
-        "definition": {
-          "entityName": "Enquiry",
-          "schema": {
-            "$ref": "#/backend/entities/Enquiry"
-          },
-          "description": "Stores user enquiries.",
-          "params": [
-            {
-              "name": "enquiryId",
-              "description": "Unique identifier for the enquiry."
-            }
-          ]
-        }
+      "description": "Stores testimonials."
+    },
+    "/enquiries/{enquiryId}": {
+      "schema": {
+        "$ref": "#/entities/Enquiry"
       },
-      {
-        "path": "/users/{userId}",
-        "definition": {
-          "entityName": "User",
-          "schema": {
-            "$ref": "#/backend/entities/User"
-          },
-          "description": "Stores user profiles.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "Unique identifier for the user (Firebase UID)."
-            }
-          ]
-        }
+      "description": "Stores user enquiries."
+    },
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/User"
       },
-      {
-        "path": "/banners/{bannerId}",
-        "definition": {
-          "entityName": "Banner",
-          "schema": {
-            "$ref": "#/backend/entities/Banner"
-          },
-          "description": "Stores banner information for the homepage carousel.",
-          "params": [
-            {
-              "name": "bannerId",
-              "description": "Unique identifier for the banner."
-            }
-          ]
-        }
+      "description": "Stores user profiles."
+    },
+    "/banners/{bannerId}": {
+      "schema": {
+        "$ref": "#/entities/Banner"
       },
-      {
-        "path": "/roles_admin/{userId}",
-        "definition": {
-          "entityName": "User",
-          "schema": {
-            "$ref": "#/backend/entities/User"
-          },
-          "description": "Documents in this collection grant admin privileges to a user.  Existence of the document is sufficient for admin role. Uses uid as document ID.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "Firebase UID of the admin user."
-            }
-          ]
-        }
-      }
-    ],
-    "reasoning": "The Firestore structure is designed to support the VSoft Institute website, including core features like course listings, blog platform, trainer profiles, and enquiry submissions. It prioritizes Authorization Independence via denormalization and supports the required QAPs using segregation and/or membership models. Roles are managed via path-based access to admin collections."
+      "description": "Stores banner information for the homepage carousel."
+    }
   }
 }

@@ -1,6 +1,6 @@
+
 import Image from "next/image";
 import type { Instructor } from "@/lib/types";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
 import {
   Card,
   CardContent,
@@ -15,16 +15,14 @@ interface InstructorCardProps {
 }
 
 export function InstructorCard({ instructor }: InstructorCardProps) {
-  const image = PlaceHolderImages.find((img) => img.id === instructor.imageId);
-
   return (
     <Card className="text-center flex flex-col items-center transition-shadow duration-300 hover:shadow-xl">
       <CardHeader className="p-6">
-        {image && (
+        {instructor.photoUrl && (
           <Image
-            src={image.imageUrl}
+            src={instructor.photoUrl}
             alt={instructor.name}
-            data-ai-hint={image.imageHint}
+            data-ai-hint="instructor portrait"
             width={128}
             height={128}
             className="rounded-full mx-auto"
