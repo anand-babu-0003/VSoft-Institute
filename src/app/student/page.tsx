@@ -1,30 +1,17 @@
 
 "use client";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
-import { useUser } from "@/firebase/provider";
-import { useMemo } from "react";
-import { collection, query, where } from "firebase/firestore";
-import { useCollection } from "@/firebase/firestore/use-collection";
-import { useFirebase } from "@/firebase";
-import { Course } from "@/lib/types";
 import { CourseCard } from "@/components/shared/course-card";
 import { getCourseById } from "@/lib/data";
+import { Course } from "@/lib/types";
+import { useMemo } from "react";
 
 export default function StudentDashboard() {
-  const { firestore } = useFirebase();
-  const { user } = useUser();
-  
-  const userDocQuery = useMemo(() => {
-    if (!firestore || !user) return null;
-    return query(collection(firestore, "users"), where("uid", "==", user.uid));
-  }, [firestore, user]);
-
-  const { data: userData, isLoading: isLoadingUser } = useCollection<{enrolledCourses: string[]}>(userDocQuery);
+  // For demonstration, we'll enroll the student in a few courses by default.
+  const enrolledCourseIds = ["course-1", "course-3"];
 
   const enrolledCourses = useMemo(() => {
-    if (!userData || !userData[0] || !userData[0].enrolledCourses) return [];
-    return userData[0].enrolledCourses.map(id => getCourseById(id)).filter(Boolean) as Course[];
-  }, [userData]);
+    return enrolledCourseIds.map(id => getCourseById(id)).filter(Boolean) as Course[];
+  }, []);
 
 
   return (
@@ -32,9 +19,6 @@ export default function StudentDashboard() {
       <div className="flex items-center justify-between space-y-2">
         <h2 className="text-3xl font-bold tracking-tight">My Courses</h2>
       </div>
-      {isLoadingUser ? (
-        <p>Loading your courses...</p>
-      ) : (
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
           {enrolledCourses.length > 0 ? (
             enrolledCourses.map((course) => (
@@ -49,7 +33,6 @@ export default function StudentDashboard() {
             </div>
           )}
         </div>
-      )}
     </div>
   );
 }

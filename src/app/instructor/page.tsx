@@ -1,29 +1,18 @@
 
 "use client";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
-import { useUser } from "@/firebase/provider";
-import { useMemo } from "react";
-import { collection, query, where } from "firebase/firestore";
-import { useCollection } from "@/firebase/firestore/use-collection";
-import { useFirebase } from "@/firebase";
-import { Course } from "@/lib/types";
 import { CourseCard } from "@/components/shared/course-card";
-import { getCourseById } from "@/lib/data";
+import { courses as allCourses, instructors } from "@/lib/data";
+import { Course } from "@/lib/types";
+import { useMemo } from "react";
 
 export default function InstructorDashboard() {
-  const { firestore } = useFirebase();
-  const { user } = useUser();
-  
-  // A real implementation would map a user to an instructor profile
-  // For now, we find which instructor profile in the static data has a name that matches the user's name
-  // This is a temporary solution for demonstration.
-  const { instructors, courses } = require('@/lib/data');
-  const instructorProfile = instructors.find((i: any) => i.name === user?.displayName);
+  // For demonstration, we'll just assign the first instructor's courses.
+  const instructorProfile = instructors[0];
   
   const assignedCourses = useMemo(() => {
     if (!instructorProfile) return [];
-    return courses.filter((c: Course) => c.instructorId === instructorProfile.id);
-  }, [instructorProfile, courses]);
+    return allCourses.filter((c: Course) => c.instructorId === instructorProfile.id);
+  }, [instructorProfile]);
 
 
   return (
