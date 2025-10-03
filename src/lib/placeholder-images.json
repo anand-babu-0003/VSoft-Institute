@@ -1,3 +1,118 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-1",
+      "description": "A diverse group of students collaborating on a coding project in a bright, modern classroom.",
+      "imageUrl": "https://images.unsplash.com/photo-1562758778-e5638b5b6607?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxzdHVkZW50cyUyMGNvZGluZ3xlbnwwfHx8fDE3NTk0MDI1NjJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "students coding"
+    },
+    {
+      "id": "hero-2",
+      "description": "An instructor pointing at a screen with code, teaching a class of attentive students.",
+      "imageUrl": "https://images.unsplash.com/photo-1630406144797-821be1f35d75?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxpbnN0cnVjdG9yJTIwdGVhY2hpbmd8ZW58MHx8fHwxNzU5NDIxMzc5fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "instructor teaching"
+    },
+    {
+      "id": "hero-3",
+      "description": "A female student smiling and working on her laptop in a campus environment.",
+      "imageUrl": "https://images.unsplash.com/photo-1584697964328-b1e7f63dca95?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxzdHVkZW50JTIwbGFwdG9wfGVufDB8fHx8MTc1OTQ5Njg4Mnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "student laptop"
+    },
+    {
+      "id": "course-full-stack",
+      "description": "A monitor displaying complex code for a full-stack web application.",
+      "imageUrl": "https://images.unsplash.com/photo-1566837945700-30057527ade0?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxjb2RlJTIwZWRpdG9yfGVufDB8fHx8MTc1OTQ3MDQ3OHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "code editor"
+    },
+    {
+      "id": "course-cyber-security",
+      "description": "A digital padlock graphic on a computer screen, symbolizing cyber security.",
+      "imageUrl": "https://images.unsplash.com/photo-1548092372-0d1bd40894a3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxkaWdpdGFsJTIwc2VjdXJpdHl8ZW58MHx8fHwxNzU5NDg0NDM3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "digital security"
+    },
+    {
+      "id": "course-ai-ml",
+      "description": "An abstract representation of a neural network with glowing nodes and connections.",
+      "imageUrl": "https://images.unsplash.com/photo-1597733336794-12d05021d510?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxuZXVyYWwlMjBuZXR3b3JrfGVufDB8fHx8MTc1OTQ3MTUyNXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "neural network"
+    },
+    {
+      "id": "course-cloud-computing",
+      "description": "Stylized cloud icons connected in a network, representing cloud computing infrastructure.",
+      "imageUrl": "https://images.unsplash.com/photo-1679091131773-50f3cd76d7c3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxjbG91ZCUyMG5ldHdvcmt8ZW58MHx8fHwxNzU5NTA2MDYyfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "cloud network"
+    },
+    {
+      "id": "course-data-science",
+      "description": "A collection of charts and graphs on a digital dashboard, visualizing data.",
+      "imageUrl": "https://images.unsplash.com/photo-1644088379091-d574269d422f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxkYXRhJTIwdmlzdWFsaXphdGlvbnxlbnwwfHx8fDE3NTk0NTQ0OTZ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "data visualization"
+    },
+    {
+      "id": "course-devops",
+      "description": "An infinity loop with icons representing the DevOps lifecycle: plan, code, build, test, release, deploy, operate, monitor.",
+      "imageUrl": "https://images.unsplash.com/photo-1707402000932-155f96631094?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxkZXZvcHMlMjBjeWNsZXxlbnwwfHx8fDE3NTk0NzE1MjV8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "devops cycle"
+    },
+    {
+      "id": "trainer-1",
+      "description": "Portrait of a friendly and professional male instructor.",
+      "imageUrl": "https://images.unsplash.com/photo-1692197393247-c76e1bd8f29e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxtYWxlJTIwcG9ydHJhaXR8ZW58MHx8fHwxNzU5NDQxMjk4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "male portrait"
+    },
+    {
+      "id": "trainer-2",
+      "description": "Portrait of a confident and knowledgeable female instructor.",
+      "imageUrl": "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8ZmVtYWxlJTIwcG9ydHJhaXR8ZW58MHx8fHwxNzU5NDM1MDM4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "female portrait"
+    },
+    {
+      "id": "trainer-3",
+      "description": "Portrait of a senior male instructor with glasses.",
+      "imageUrl": "https://images.unsplash.com/photo-1756203739982-41c7960d33f9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8c2VuaW9yJTIwaW5zdHJ1Y3RvcnxlbnwwfHx8fDE3NTk1MDYwNjJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "senior instructor"
+    },
+    {
+      "id": "trainer-4",
+      "description": "Portrait of a young, energetic female instructor.",
+      "imageUrl": "https://images.unsplash.com/photo-1656653399674-446838d45998?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHx5b3VuZyUyMGluc3RydWN0b3J8ZW58MHx8fHwxNzU5NTA2MDYyfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "young instructor"
+    },
+    {
+      "id": "blog-1",
+      "description": "A person's hands typing on a laptop keyboard.",
+      "imageUrl": "https://images.unsplash.com/photo-1499914485622-a88fac536970?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHx0eXBpbmclMjBsYXB0b3B8ZW58MHx8fHwxNzU5NTA0NjE1fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "typing laptop"
+    },
+    {
+      "id": "blog-2",
+      "description": "A desk with a computer, notebook, and coffee, representing a workspace.",
+      "imageUrl": "https://images.unsplash.com/photo-1754548930550-be9fa88874f4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxkZXZlbG9wZXIlMjB3b3Jrc3BhY2V8ZW58MHx8fHwxNzU5NTA0NjE1fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "developer workspace"
+    },
+    {
+      "id": "blog-3",
+      "description": "A group of people at a tech conference or meetup.",
+      "imageUrl": "https://images.unsplash.com/photo-1560439514-4e9645039924?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHx0ZWNoJTIwY29uZmVyZW5jZXxlbnwwfHx8fDE3NTk0OTk3MTB8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "tech conference"
+    },
+    {
+      "id": "testimonial-1",
+      "description": "A smiling young man in graduation attire.",
+      "imageUrl": "https://images.unsplash.com/photo-1724212478223-1b0194ec5b32?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxtYWxlJTIwZ3JhZHVhdGV8ZW58MHx8fHwxNzU5NTA2MDYyfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "male graduate"
+    },
+    {
+      "id": "testimonial-2",
+      "description": "A smiling young woman in a professional setting.",
+      "imageUrl": "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxwcm9mZXNzaW9uYWwlMjB3b21hbnxlbnwwfHx8fDE3NTk0NTUxNTJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "professional woman"
+    },
+    {
+      "id": "testimonial-3",
+      "description": "A happy person working at their desk.",
+      "imageUrl": "https://images.unsplash.com/photo-1484863137850-59afcfe05386?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxoYXBweSUyMGVtcGxveWVlfGVufDB8fHx8MTc1OTUwNjA2Mnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "happy employee"
+    }
+  ]
 }
