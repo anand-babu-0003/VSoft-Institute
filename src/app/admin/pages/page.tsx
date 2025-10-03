@@ -48,6 +48,7 @@ export default function PagesPage() {
       toast({ title: "Page content updated successfully" });
     }
     setDialogOpen(false);
+    setEditingPage(null);
   };
 
   return (

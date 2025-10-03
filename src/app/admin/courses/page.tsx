@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { collection, doc } from "firebase/firestore";
 import { useFirestore } from "@/firebase";
 import { useCollection } from "@/firebase/firestore/use-collection";
@@ -60,17 +60,19 @@ export default function CoursesPage() {
   };
 
   const onCourseFormSubmit = (values: any) => {
+    const courseData = { ...values, startDate: new Date(values.startDate).toISOString() };
     if (editingCourse && firestore) {
       const courseRef = doc(firestore, "courses", editingCourse.id);
-      updateDocumentNonBlocking(courseRef, values);
+      updateDocumentNonBlocking(courseRef, courseData);
       toast({ title: "Course updated successfully" });
     } else {
       if(coursesQuery) {
-        addDocumentNonBlocking(coursesQuery, values);
+        addDocumentNonBlocking(coursesQuery, courseData);
         toast({ title: "Course added successfully" });
       }
     }
     setDialogOpen(false);
+    setEditingCourse(null);
   };
 
   return (
@@ -81,7 +83,7 @@ export default function CoursesPage() {
           <DialogTrigger asChild>
             <Button onClick={handleAddCourse}>Add Course</Button>
           </DialogTrigger>
-          <DialogContent>
+          <DialogContent className="sm:max-w-[625px]">
             <DialogHeader>
               <DialogTitle>
                 {editingCourse ? "Edit Course" : "Add New Course"}

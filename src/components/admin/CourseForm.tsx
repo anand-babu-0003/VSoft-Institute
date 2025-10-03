@@ -16,6 +16,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { Course } from "@/lib/types";
+import { useEffect } from "react";
 
 const formSchema = z.object({
   title: z.string().min(2, "Title must be at least 2 characters."),
@@ -28,7 +29,7 @@ const formSchema = z.object({
   startDate: z.string().min(1, "Start date is required"),
   instructorId: z.string(),
   image: z.string().url("Please provide a valid image URL"),
-  tags: z.string().transform(val => val.split(',').map(s => s.trim())),
+  tags: z.string().transform(val => val.split(',').map(s => s.trim()).filter(s => s.length > 0)),
 });
 
 type CourseFormValues = z.infer<typeof formSchema>;
@@ -39,14 +40,7 @@ interface CourseFormProps {
 }
 
 export function CourseForm({ course, onSubmit }: CourseFormProps) {
-  const defaultValues = course ? {
-      ...course,
-      tags: course.tags.join(', '),
-      rating: course.rating || 0,
-      instructorId: course.instructorId || '',
-      startDate: course.startDate ? new Date(course.startDate).toISOString().split('T')[0] : '',
-      price: course.price || 0,
-  } : {
+  const defaultValues = {
       title: "",
       category: "",
       description: "",
@@ -54,16 +48,36 @@ export function CourseForm({ course, onSubmit }: CourseFormProps) {
       price: 0,
       duration: "",
       rating: 0,
-      startDate: "",
+      startDate: new Date().toISOString().split('T')[0],
       instructorId: "instr-1", 
-      image: "https://picsum.photos/seed/course-fallback/600/400",
+      image: "",
       tags: "",
+      syllabus: [],
   };
 
   const form = useForm<CourseFormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues,
+    defaultValues: {
+        ...defaultValues,
+        tags: Array.isArray(defaultValues.tags) ? defaultValues.tags.join(', ') : '',
+    }
   });
+
+  useEffect(() => {
+    if (course) {
+        form.reset({
+            ...course,
+            startDate: course.startDate ? new Date(course.startDate).toISOString().split('T')[0] : '',
+            tags: course.tags.join(', '),
+        });
+    } else {
+        form.reset({
+            ...defaultValues,
+            tags: '',
+            startDate: new Date().toISOString().split('T')[0]
+        });
+    }
+  }, [course, form]);
 
   const handleSubmit = (values: CourseFormValues) => {
     const finalValues = {
@@ -206,9 +220,9 @@ export function CourseForm({ course, onSubmit }: CourseFormProps) {
             name="tags"
             render={({ field }) => (
                 <FormItem>
-                <FormLabel>Tags</FormLabel>
+                <FormLabel>Tags (comma-separated)</FormLabel>
                 <FormControl>
-                    <Input placeholder="Comma-separated, e.g., React, Node" {...field} />
+                    <Input placeholder="e.g., React, Node, TypeScript" {...field} />
                 </FormControl>
                 <FormMessage />
                 </FormItem>

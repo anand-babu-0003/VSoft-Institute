@@ -72,6 +72,7 @@ export default function BannersPage() {
       }
     }
     setDialogOpen(false);
+    setEditingBanner(null);
   };
 
   return (

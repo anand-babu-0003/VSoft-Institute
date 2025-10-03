@@ -73,6 +73,7 @@ export default function TestimonialsPage() {
       }
     }
     setDialogOpen(false);
+    setEditingTestimonial(null);
   };
 
   return (

@@ -61,17 +61,20 @@ export default function BlogPostsPage() {
   };
 
   const onFormSubmit = (values: any) => {
+    const postData = { ...values, publishedAt: new Date(values.publishedAt).toISOString() };
+
     if (editingPost && firestore) {
       const postRef = doc(firestore, "blog_posts", editingPost.id);
-      updateDocumentNonBlocking(postRef, values);
+      updateDocumentNonBlocking(postRef, postData);
       toast({ title: "Blog post updated successfully" });
     } else {
       if(postsQuery) {
-        addDocumentNonBlocking(postsQuery, values);
+        addDocumentNonBlocking(postsQuery, postData);
         toast({ title: "Blog post added successfully" });
       }
     }
     setDialogOpen(false);
+    setEditingPost(null);
   };
 
   return (

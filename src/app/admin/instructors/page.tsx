@@ -72,6 +72,7 @@ export default function InstructorsPage() {
       }
     }
     setDialogOpen(false);
+    setEditingInstructor(null);
   };
 
   return (
