@@ -1,35 +1,39 @@
+"use client";
 
 import Image from "next/image";
 import Link from "next/link";
-import { getInstructorById } from "@/lib/data";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Calendar } from "lucide-react";
-import type { BlogPost } from "@/lib/types";
+import { Calendar, User } from "lucide-react";
+import type { BlogPost, Instructor } from "@/lib/types";
+import { useFirestore } from "@/firebase";
+import { useMemoFirebase } from "@/firebase/provider";
+import { doc } from "firebase/firestore";
+import { useDoc } from "@/firebase/firestore/use-doc";
 
 interface BlogPostCardProps {
   post: BlogPost;
 }
 
 export function BlogPostCard({ post }: BlogPostCardProps) {
-  const image = PlaceHolderImages.find((img) => img.id === post.imageId);
-  const author = getInstructorById(post.authorId);
-  const authorImage = author
-    ? PlaceHolderImages.find((img) => img.id === author.imageId)
-    : null;
+  const firestore = useFirestore();
+
+  const authorRef = useMemoFirebase(() => {
+    if (!firestore || !post.authorId) return null;
+    return doc(firestore, 'instructors', post.authorId);
+  }, [firestore, post.authorId]);
+  const { data: author } = useDoc<Instructor>(authorRef);
 
   return (
     <Card className="flex flex-col overflow-hidden transition-shadow duration-300 hover:shadow-xl">
       <CardHeader className="p-0">
         <Link href={`/blog/${post.id}`} className="block">
-          {image && (
+          {post.image && (
             <div className="relative aspect-video w-full">
               <Image
-                src={image.imageUrl}
+                src={post.image}
                 alt={post.title}
-                data-ai-hint={image.imageHint}
                 fill
                 className="object-cover"
               />
@@ -56,14 +60,12 @@ export function BlogPostCard({ post }: BlogPostCardProps) {
       </CardContent>
       <CardFooter className="flex items-center justify-between p-6 pt-0">
         <div className="flex items-center gap-3">
-          {author && (
-            <Avatar>
-              {authorImage && <AvatarImage src={authorImage.imageUrl} alt={author.name} />}
-              <AvatarFallback>{author.name.charAt(0)}</AvatarFallback>
-            </Avatar>
-          )}
+          <Avatar>
+            {author?.photoUrl && <AvatarImage src={author.photoUrl} alt={author.name} />}
+            <AvatarFallback>{author ? author.name.charAt(0) : <User />}</AvatarFallback>
+          </Avatar>
           <div>
-            <p className="text-sm font-semibold">{author?.name}</p>
+            <p className="text-sm font-semibold">{author?.name || 'VSoft Team'}</p>
             <div className="flex items-center gap-1 text-xs text-muted-foreground">
               <Calendar className="h-3 w-3" />
               <span>{new Date(post.publishedAt).toLocaleDateString()}</span>

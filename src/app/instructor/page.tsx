@@ -1,18 +1,24 @@
 
 "use client";
 import { CourseCard } from "@/components/shared/course-card";
-import { courses as allCourses, instructors } from "@/lib/data";
 import { Course } from "@/lib/types";
 import { useMemo } from "react";
+import { useCollection } from "@/firebase/firestore/use-collection";
+import { useFirestore } from "@/firebase";
+import { collection, query, where } from "firebase/firestore";
+import { useMemoFirebase } from "@/firebase/provider";
 
 export default function InstructorDashboard() {
   // For demonstration, we'll just assign the first instructor's courses.
-  const instructorProfile = instructors[0];
+  const instructorId = "instr-1";
+  const firestore = useFirestore();
   
-  const assignedCourses = useMemo(() => {
-    if (!instructorProfile) return [];
-    return allCourses.filter((c: Course) => c.instructorId === instructorProfile.id);
-  }, [instructorProfile]);
+  const assignedCoursesQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return query(collection(firestore, "courses"), where("instructorId", "==", instructorId));
+  }, [firestore, instructorId]);
+
+  const { data: assignedCourses, isLoading } = useCollection<Course>(assignedCoursesQuery);
 
 
   return (
@@ -20,13 +26,13 @@ export default function InstructorDashboard() {
       <div className="flex items-center justify-between space-y-2">
         <h2 className="text-3xl font-bold tracking-tight">My Assigned Courses</h2>
       </div>
-       {instructorProfile ? (
+       {instructorId ? (
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-          {assignedCourses.length > 0 ? (
+          {assignedCourses && assignedCourses.length > 0 ? (
             assignedCourses.map((course: Course) => (
               <CourseCard key={course.id} course={course} />
             ))
-          ) : (
+          ) : !isLoading && (
             <div className="col-span-full text-center py-12">
               <h3 className="text-lg font-semibold">You are not assigned to any courses yet.</h3>
               <p className="text-muted-foreground">

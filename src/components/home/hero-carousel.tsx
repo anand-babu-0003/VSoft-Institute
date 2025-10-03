@@ -1,3 +1,5 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -8,11 +10,22 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel";
 import { Button } from "@/components/ui/button";
-import { banners } from "@/lib/data";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
+import { useCollection } from "@/firebase/firestore/use-collection";
+import { useFirestore } from "@/firebase";
+import { collection } from "firebase/firestore";
+import { useMemoFirebase } from "@/firebase/provider";
+import type { Banner } from "@/lib/types";
+import { Skeleton } from "../ui/skeleton";
 
 export function HeroCarousel() {
-  const getHint = (id: string) => PlaceHolderImages.find(img => img.id === id)?.imageHint || 'image';
+  const firestore = useFirestore();
+
+  const bannersQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, "banners");
+  }, [firestore]);
+
+  const { data: banners, isLoading } = useCollection<Banner>(bannersQuery);
 
   return (
     <section className="w-full">
@@ -23,16 +36,20 @@ export function HeroCarousel() {
         }}
       >
         <CarouselContent>
-          {banners.map((banner) => (
+          {isLoading && (
+            <CarouselItem>
+              <Skeleton className="h-[60vh] min-h-[400px] w-full" />
+            </CarouselItem>
+          )}
+          {banners?.map((banner, index) => (
             <CarouselItem key={banner.id}>
               <div className="relative h-[60vh] min-h-[400px] w-full">
                 <Image
                   src={banner.imageUrl}
                   alt={banner.headline}
-                  data-ai-hint={getHint(banner.id)}
                   fill
                   className="object-cover"
-                  priority={banner.id === 'banner-1'}
+                  priority={index === 0}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-center text-white">

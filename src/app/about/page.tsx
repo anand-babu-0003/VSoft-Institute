@@ -1,8 +1,22 @@
-import { instructors } from "@/lib/data";
+"use client";
+
 import { InstructorCard } from "@/components/shared/instructor-card";
 import { VSoftLogo } from "@/components/icons/vsoft-logo";
+import { useCollection } from "@/firebase/firestore/use-collection";
+import { useFirestore } from "@/firebase";
+import { collection } from "firebase/firestore";
+import { useMemoFirebase } from "@/firebase/provider";
+import type { Instructor } from "@/lib/types";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function AboutPage() {
+  const firestore = useFirestore();
+  const instructorsQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, "instructors");
+  }, [firestore]);
+  const { data: instructors, isLoading } = useCollection<Instructor>(instructorsQuery);
+
   return (
     <>
       <div className="py-16 sm:py-24 bg-background">
@@ -39,7 +53,14 @@ export default function AboutPage() {
             </p>
           </div>
           <div className="mt-12 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
-            {instructors.map((instructor) => (
+             {isLoading && [...Array(4)].map((_, i) => (
+                 <div key={i} className="flex flex-col items-center space-y-3">
+                    <Skeleton className="h-32 w-32 rounded-full" />
+                    <Skeleton className="h-6 w-3/4" />
+                    <Skeleton className="h-4 w-1/2" />
+                 </div>
+            ))}
+            {instructors?.map((instructor) => (
               <InstructorCard key={instructor.id} instructor={instructor} />
             ))}
           </div>

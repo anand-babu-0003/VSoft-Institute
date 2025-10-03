@@ -1,7 +1,13 @@
 
+"use client";
+
 import Image from 'next/image';
-import { notFound } from 'next/navigation';
-import { getFullCourseDetails } from '@/lib/data';
+import { useDoc } from '@/firebase/firestore/use-doc';
+import { useDoc as useDocUnmemoized } from 'firebase/firestore/use-doc';
+import { doc, collection } from 'firebase/firestore';
+import { useFirestore } from '@/firebase';
+import { useMemoFirebase } from '@/firebase/provider';
+import type { Course, Instructor } from '@/lib/types';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -19,22 +25,34 @@ import {
   Tag,
   DollarSign,
 } from 'lucide-react';
-
-export async function generateStaticParams() {
-    const { courses } = await import('@/lib/data');
-    return courses.map((course) => ({
-        id: course.id,
-    }));
-}
+import Loading from './loading';
 
 export default function CourseDetailPage({ params }: { params: { id: string } }) {
-  const courseDetails = getFullCourseDetails(params.id);
+  const firestore = useFirestore();
 
-  if (!courseDetails) {
-    notFound();
+  const courseRef = useMemoFirebase(() => {
+    if (!firestore || !params.id) return null;
+    return doc(firestore, "courses", params.id);
+  }, [firestore, params.id]);
+
+  const { data: course, isLoading: isCourseLoading } = useDoc<Course>(courseRef);
+
+  const instructorRef = useMemoFirebase(() => {
+    if (!firestore || !course?.instructorId) return null;
+    return doc(firestore, 'instructors', course.instructorId);
+  }, [firestore, course?.instructorId]);
+
+  const { data: instructor, isLoading: isInstructorLoading } = useDoc<Instructor>(instructorRef);
+
+  if (isCourseLoading || isInstructorLoading) {
+    return <Loading />;
+  }
+
+  if (!course) {
+    return <div>Course not found</div>;
   }
   
-  const { title, longDescription, imageUrl, imageHint, category, rating, duration, startDate, tags, syllabus, instructor, prising } = courseDetails;
+  const { title, longDescription, image: imageUrl, category, rating, duration, startDate, tags, syllabus, prising } = course;
 
   return (
     <div className="bg-secondary">
@@ -69,7 +87,7 @@ export default function CourseDetailPage({ params }: { params: { id: string } })
                     Syllabus
                 </h2>
                 <Accordion type="single" collapsible className="w-full mt-4">
-                    {syllabus.map((item, index) => (
+                    {syllabus && syllabus.map((item, index) => (
                         <AccordionItem value={`item-${index}`} key={index}>
                             <AccordionTrigger className="text-left hover:no-underline font-semibold">
                                 {item.title}
@@ -99,7 +117,6 @@ export default function CourseDetailPage({ params }: { params: { id: string } })
                     <Image
                     src={imageUrl || ''}
                     alt={title}
-                    data-ai-hint={imageHint}
                     fill
                     className="object-cover"
                     />
@@ -108,11 +125,10 @@ export default function CourseDetailPage({ params }: { params: { id: string } })
                     <h3 className="font-headline text-xl font-semibold">Instructor</h3>
                     {instructor && instructor.name ? (
                         <div className="mt-4 flex items-center gap-4">
-                        {instructor.imageUrl && (
+                        {instructor.photoUrl && (
                             <Image
-                            src={instructor.imageUrl}
+                            src={instructor.photoUrl}
                             alt={instructor.name}
-                            data-ai-hint={instructor.imageHint}
                             width={64}
                             height={64}
                             className="rounded-full"

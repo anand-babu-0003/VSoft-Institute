@@ -4,9 +4,13 @@ import React, { useState, useMemo } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { CourseCard } from "@/components/shared/course-card";
-import { courses } from "@/lib/data";
-import type { CourseCategory } from "@/lib/types";
+import type { Course, CourseCategory } from "@/lib/types";
 import { Search } from "lucide-react";
+import { useCollection } from "@/firebase/firestore/use-collection";
+import { useFirestore } from "@/firebase";
+import { collection } from "firebase/firestore";
+import { useMemoFirebase } from "@/firebase/provider";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const categories: CourseCategory[] = [
   "Full Stack",
@@ -22,8 +26,16 @@ export default function CoursesPage() {
   const [selectedCategory, setSelectedCategory] = useState<
     CourseCategory | "All"
   >("All");
+  
+  const firestore = useFirestore();
+  const coursesQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, "courses");
+  }, [firestore]);
+  const { data: courses, isLoading } = useCollection<Course>(coursesQuery);
 
   const filteredCourses = useMemo(() => {
+    if (!courses) return [];
     return courses.filter((course) => {
       const matchesCategory =
         selectedCategory === "All" || course.category === selectedCategory;
@@ -32,7 +44,7 @@ export default function CoursesPage() {
         .includes(searchTerm.toLowerCase());
       return matchesCategory && matchesSearch;
     });
-  }, [searchTerm, selectedCategory]);
+  }, [searchTerm, selectedCategory, courses]);
 
   return (
     <div className="container mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
@@ -76,11 +88,21 @@ export default function CoursesPage() {
       </div>
 
       <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-        {filteredCourses.length > 0 ? (
+        {isLoading && [...Array(6)].map((_, i) => (
+            <div key={i} className="flex flex-col space-y-3">
+                <Skeleton className="h-[250px] w-full rounded-xl" />
+                <div className="space-y-2">
+                    <Skeleton className="h-4 w-3/4" />
+                    <Skeleton className="h-4 w-1/2" />
+                </div>
+                <Skeleton className="h-10 w-full" />
+            </div>
+        ))}
+        {!isLoading && filteredCourses.length > 0 ? (
           filteredCourses.map((course) => (
             <CourseCard key={course.id} course={course} />
           ))
-        ) : (
+        ) : !isLoading && (
           <div className="col-span-full text-center">
             <h3 className="text-lg font-semibold">No courses found</h3>
             <p className="text-muted-foreground">

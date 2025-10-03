@@ -16,8 +16,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { Course } from "@/lib/types";
-import { getInstructorById } from "@/lib/data";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
 
 const formSchema = z.object({
   title: z.string().min(2, "Title must be at least 2 characters."),
@@ -29,7 +27,7 @@ const formSchema = z.object({
   rating: z.coerce.number().min(0).max(5),
   startDate: z.string().min(1, "Start date is required"),
   instructorId: z.string(),
-  imageId: z.string(),
+  image: z.string().url("Please provide a valid image URL"),
   tags: z.string().transform(val => val.split(',').map(s => s.trim())),
 });
 
@@ -46,7 +44,6 @@ export function CourseForm({ course, onSubmit }: CourseFormProps) {
       tags: course.tags.join(', '),
       rating: course.rating || 0,
       instructorId: course.instructorId || '',
-      imageId: course.imageId || '',
       startDate: course.startDate ? new Date(course.startDate).toISOString().split('T')[0] : '',
       prising: course.prising || 0,
   } : {
@@ -58,8 +55,8 @@ export function CourseForm({ course, onSubmit }: CourseFormProps) {
       duration: "",
       rating: 0,
       startDate: "",
-      instructorId: "instr-1", // Default instructor
-      imageId: "course-full-stack", // Default image
+      instructorId: "instr-1", 
+      image: "https://picsum.photos/seed/course-fallback/600/400",
       tags: "",
   };
 
@@ -69,15 +66,9 @@ export function CourseForm({ course, onSubmit }: CourseFormProps) {
   });
 
   const handleSubmit = (values: CourseFormValues) => {
-    // Re-join data that is not directly on the form
-    const instructor = getInstructorById(values.instructorId);
-    const image = PlaceHolderImages.find(img => img.id === values.imageId);
-
     const finalValues = {
         ...values,
-        id: course?.id || `course-${Date.now()}`, // Generate new ID if not present
-        image: image?.imageUrl || '',
-        syllabus: course?.syllabus || [], // Preserve existing syllabus
+        syllabus: course?.syllabus || [],
     };
     onSubmit(finalValues as any);
   };
@@ -197,6 +188,19 @@ export function CourseForm({ course, onSubmit }: CourseFormProps) {
             )}
             />
         </div>
+        <FormField
+            control={form.control}
+            name="image"
+            render={({ field }) => (
+                <FormItem>
+                <FormLabel>Image URL</FormLabel>
+                <FormControl>
+                    <Input placeholder="https://example.com/image.png" {...field} />
+                </FormControl>
+                <FormMessage />
+                </FormItem>
+            )}
+            />
         <FormField
             control={form.control}
             name="tags"

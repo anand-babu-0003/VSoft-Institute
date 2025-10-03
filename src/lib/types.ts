@@ -1,5 +1,4 @@
 
-
 export interface Banner {
   id: string;
   imageUrl: string;
@@ -22,7 +21,6 @@ export interface Course {
   startDate: string;
   instructorId: string;
   image: string;
-  imageId: string;
   tags: string[];
   syllabus: {
     title: string;
@@ -35,7 +33,6 @@ export interface Instructor {
   name: string;
   bio: string;
   photoUrl: string;
-  imageId: string;
   specialization: string;
 }
 
@@ -46,7 +43,6 @@ export interface BlogPost {
   excerpt: string;
   authorId: string;
   image: string;
-  imageId: string;
   tags: string[];
   publishedAt: string;
 }
@@ -57,7 +53,6 @@ export interface Testimonial {
   role: string;
   text: string;
   photoUrl: string;
-  imageId: string;
   rating: number;
 }
 

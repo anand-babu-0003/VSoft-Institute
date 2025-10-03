@@ -1,8 +1,8 @@
+"use client";
 import Image from "next/image";
 import Link from "next/link";
 import { Star, Clock, Calendar } from "lucide-react";
 import type { Course } from "@/lib/types";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
 import {
   Card,
   CardContent,
@@ -11,25 +11,21 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "../ui/button";
-import { cn } from "@/lib/utils";
 
 interface CourseCardProps {
   course: Course;
 }
 
 export function CourseCard({ course }: CourseCardProps) {
-  const image = PlaceHolderImages.find((img) => img.id === course.imageId);
-
   return (
     <Card className="flex flex-col overflow-hidden transition-transform duration-300 hover:scale-105 hover:shadow-xl">
       <CardHeader className="p-0">
         <Link href={`/courses/${course.id}`} className="block">
           <div className="relative aspect-[3/2] w-full">
-            {image && (
+            {course.image && (
               <Image
-                src={image.imageUrl}
+                src={course.image}
                 alt={course.title}
-                data-ai-hint={image.imageHint}
                 fill
                 className="object-cover"
               />

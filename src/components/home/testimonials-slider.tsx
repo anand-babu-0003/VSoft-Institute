@@ -1,3 +1,4 @@
+"use client";
 
 import Image from "next/image";
 import { Star } from "lucide-react";
@@ -10,9 +11,22 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel";
 import { Card, CardContent } from "@/components/ui/card";
-import { testimonials } from "@/lib/data";
+import { useCollection } from "@/firebase/firestore/use-collection";
+import { useFirestore } from "@/firebase";
+import { collection } from "firebase/firestore";
+import { useMemoFirebase } from "@/firebase/provider";
+import type { Testimonial } from "@/lib/types";
 
 export function TestimonialsSlider() {
+  const firestore = useFirestore();
+
+  const testimonialsQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, "testimonials");
+  }, [firestore]);
+
+  const { data: testimonials, isLoading } = useCollection<Testimonial>(testimonialsQuery);
+
   return (
     <section className="py-16 sm:py-24 bg-background">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -31,7 +45,7 @@ export function TestimonialsSlider() {
           className="w-full max-w-4xl mx-auto mt-12"
         >
           <CarouselContent>
-            {testimonials.map((testimonial) => (
+            {testimonials?.map((testimonial) => (
               <CarouselItem
                 key={testimonial.id}
                 className="md:basis-1/2 lg:basis-1/3"

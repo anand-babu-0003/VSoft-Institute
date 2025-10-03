@@ -1,11 +1,24 @@
+"use client";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { courses } from "@/lib/data";
 import { CourseCard } from "@/components/shared/course-card";
 import { Button } from "@/components/ui/button";
+import { useCollection } from "@/firebase/firestore/use-collection";
+import { useFirestore } from "@/firebase";
+import { collection, limit, query } from "firebase/firestore";
+import { useMemoFirebase } from "@/firebase/provider";
+import type { Course } from "@/lib/types";
+import { Skeleton } from "../ui/skeleton";
 
 export function FeaturedCourses() {
-  const featured = courses.slice(0, 3);
+  const firestore = useFirestore();
+
+  const coursesQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return query(collection(firestore, "courses"), limit(3));
+  }, [firestore]);
+
+  const { data: featured, isLoading } = useCollection<Course>(coursesQuery);
 
   return (
     <section className="py-16 sm:py-24 bg-background">
@@ -19,7 +32,17 @@ export function FeaturedCourses() {
           </p>
         </div>
         <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-          {featured.map((course) => (
+          {isLoading && [...Array(3)].map((_, i) => (
+             <div key={i} className="flex flex-col space-y-3">
+                <Skeleton className="h-[250px] w-full rounded-xl" />
+                <div className="space-y-2">
+                  <Skeleton className="h-4 w-3/4" />
+                  <Skeleton className="h-4 w-1/2" />
+                </div>
+                 <Skeleton className="h-10 w-full" />
+              </div>
+          ))}
+          {featured?.map((course) => (
             <CourseCard key={course.id} course={course} />
           ))}
         </div>

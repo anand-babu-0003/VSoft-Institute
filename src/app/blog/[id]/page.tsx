@@ -1,26 +1,40 @@
+"use client";
 
 import Image from 'next/image';
-import { notFound } from 'next/navigation';
-import { getFullBlogDetails } from '@/lib/data';
+import { useDoc } from '@/firebase/firestore/use-doc';
+import { doc } from 'firebase/firestore';
+import { useFirestore } from '@/firebase';
+import { useMemoFirebase } from '@/firebase/provider';
+import type { BlogPost, Instructor } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Calendar, User } from 'lucide-react';
-
-export async function generateStaticParams() {
-    const { blogPosts } = await import('@/lib/data');
-    return blogPosts.map((post) => ({
-        id: post.id,
-    }));
-}
+import Loading from './loading';
 
 export default function BlogDetailPage({ params }: { params: { id: string } }) {
-  const post = getFullBlogDetails(params.id);
+  const firestore = useFirestore();
 
-  if (!post) {
-    notFound();
+  const postRef = useMemoFirebase(() => {
+    if (!firestore || !params.id) return null;
+    return doc(firestore, "blog_posts", params.id);
+  }, [firestore, params.id]);
+  const { data: post, isLoading: isPostLoading } = useDoc<BlogPost>(postRef);
+
+  const authorRef = useMemoFirebase(() => {
+    if (!firestore || !post?.authorId) return null;
+    return doc(firestore, 'instructors', post.authorId);
+  }, [firestore, post?.authorId]);
+  const { data: author, isLoading: isAuthorLoading } = useDoc<Instructor>(authorRef);
+
+  if (isPostLoading || isAuthorLoading) {
+    return <Loading />;
   }
 
-  const { title, tags, publishedAt, author, imageUrl, imageHint, content, authorImage } = post;
+  if (!post) {
+    return <div>Post not found</div>;
+  }
+
+  const { title, tags, publishedAt, content, image: imageUrl } = post;
 
   return (
     <article className="py-12 sm:py-16">
@@ -37,7 +51,7 @@ export default function BlogDetailPage({ params }: { params: { id: string } }) {
             <div className="mt-6 flex items-center justify-center gap-x-6 text-sm text-muted-foreground">
                 <div className="flex items-center gap-2">
                     <Avatar className="h-8 w-8">
-                        {authorImage && <AvatarImage src={authorImage.imageUrl} alt={author?.name} />}
+                        {author?.photoUrl && <AvatarImage src={author.photoUrl} alt={author?.name} />}
                         <AvatarFallback>
                             {author ? author.name.charAt(0) : <User className="h-4 w-4" />}
                         </AvatarFallback>
@@ -61,7 +75,6 @@ export default function BlogDetailPage({ params }: { params: { id: string } }) {
             <Image
             src={imageUrl || ''}
             alt={title}
-            data-ai-hint={imageHint}
             fill
             className="object-cover"
             priority
