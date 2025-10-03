@@ -38,9 +38,14 @@ export default function LoginPage() {
         const userData = userDoc.data();
         switch (userData.role) {
             case 'admin':
-                // Admins should use the dedicated admin login
                 await auth.signOut();
-                throw new Error("Admins must log in through the admin portal.");
+                toast({
+                    title: "Access Denied",
+                    description: "Please use the dedicated admin login page.",
+                    variant: "destructive",
+                });
+                router.push('/admin/login');
+                break;
             case 'instructor':
                 router.push('/instructor');
                 break;
@@ -48,10 +53,20 @@ export default function LoginPage() {
                 router.push('/student');
                 break;
             default:
-                router.push('/');
+                 await auth.signOut();
+                 toast({
+                    title: "Login Failed",
+                    description: "Could not determine user role.",
+                    variant: "destructive",
+                });
         }
       } else {
-        throw new Error("User role not found.");
+         await auth.signOut();
+         toast({
+            title: "Login Failed",
+            description: "No user record found. Please register first.",
+            variant: "destructive",
+        });
       }
 
     } catch (error: any) {

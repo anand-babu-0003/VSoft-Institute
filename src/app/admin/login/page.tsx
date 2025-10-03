@@ -38,7 +38,11 @@ export default function AdminLoginPage() {
         router.push('/admin');
       } else {
         await auth.signOut();
-        throw new Error("Access denied. Only admins can log in here.");
+        toast({
+            title: "Access Denied",
+            description: "You do not have permission to access the admin panel.",
+            variant: "destructive",
+        });
       }
 
     } catch (error: any) {
