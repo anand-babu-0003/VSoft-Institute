@@ -112,7 +112,7 @@ export default function BannersPage() {
               {banners?.map((banner) => (
                 <TableRow key={banner.id}>
                    <TableCell>
-                     <Image src={banner.imageUrl} alt={banner.headline} width={100} height={56} className="rounded-md object-cover" />
+                     {banner.imageUrl ? <Image src={banner.imageUrl} alt={banner.headline} width={100} height={56} className="rounded-md object-cover" /> : null}
                   </TableCell>
                   <TableCell className="font-medium">{banner.headline}</TableCell>
                   <TableCell>{banner.link}</TableCell>
