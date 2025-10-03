@@ -1,3 +1,6 @@
+
+"use client";
+
 import Link from "next/link";
 import {
   Github,
@@ -8,6 +11,11 @@ import {
   MapPin,
 } from "lucide-react";
 import { VSoftLogo } from "../icons/vsoft-logo";
+import { useDoc } from "@/firebase/firestore/use-doc";
+import { doc } from "firebase/firestore";
+import { useFirestore } from "@/firebase";
+import { useMemoFirebase } from "@/firebase/provider";
+import { SiteSettings } from "@/lib/types";
 
 const socialLinks = [
   { icon: Twitter, href: "#", name: "Twitter" },
@@ -22,13 +30,20 @@ const navLinks = [
   { href: "/contact", label: "Contact" },
 ];
 
-const contactInfo = [
-  { icon: MapPin, text: "123 Tech Avenue, Silicon Valley, CA 94000" },
-  { icon: Phone, text: "+1 (234) 567-890" },
-  { icon: Mail, text: "info@vsoft.com" },
-];
-
 export function Footer() {
+  const firestore = useFirestore();
+  const settingsRef = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return doc(firestore, "settings", "main");
+  }, [firestore]);
+  const { data: settings } = useDoc<SiteSettings>(settingsRef);
+
+  const contactInfo = settings ? [
+    { icon: MapPin, text: settings.address },
+    { icon: Phone, text: settings.phone, href: `tel:${settings.phone}` },
+    { icon: Mail, text: settings.email, href: `mailto:${settings.email}` },
+  ] : [];
+
   return (
     <footer className="bg-secondary text-secondary-foreground">
       <div className="container mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
@@ -81,7 +96,7 @@ export function Footer() {
           </div>
         </div>
         <div className="mt-12 border-t pt-8 text-center text-sm text-secondary-foreground/50">
-          <p>&copy; {new Date().getFullYear()} VSoft Institute. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} {settings?.siteName || 'VSoft Institute'}. All rights reserved.</p>
         </div>
       </div>
     </footer>

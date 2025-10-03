@@ -75,3 +75,12 @@ export interface User {
   role: UserRole;
   enrolledCourses?: string[];
 }
+
+export interface SiteSettings {
+    id: string;
+    siteName: string;
+    adminEmail: string;
+    address: string;
+    phone: string;
+    email: string;
+}

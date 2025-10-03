@@ -313,6 +313,42 @@
         "headline",
         "link"
       ]
+    },
+    "SiteSettings": {
+      "title": "Site Settings",
+      "type": "object",
+      "description": "Represents global settings for the website.",
+      "properties": {
+        "siteName": {
+          "type": "string",
+          "description": "The name of the website."
+        },
+        "adminEmail": {
+          "type": "string",
+          "description": "The primary administrative email.",
+          "format": "email"
+        },
+        "address": {
+          "type": "string",
+          "description": "The physical address of the institute."
+        },
+        "phone": {
+          "type": "string",
+          "description": "The primary contact phone number."
+        },
+        "email": {
+          "type": "string",
+          "description": "The primary contact email address.",
+          "format": "email"
+        }
+      },
+      "required": [
+        "siteName",
+        "adminEmail",
+        "address",
+        "phone",
+        "email"
+      ]
     }
   },
   "auth": {
@@ -369,6 +405,12 @@
         "$ref": "#/entities/Banner"
       },
       "description": "Stores banner information for the homepage carousel."
+    },
+    "/settings/{settingsId}": {
+        "schema": {
+            "$ref": "#/entities/SiteSettings"
+        },
+        "description": "Stores global site settings. Expects a single document with a known ID."
     }
   }
 }

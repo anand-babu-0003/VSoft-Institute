@@ -1,7 +1,23 @@
+
+"use client";
+
 import { ContactForm } from "@/components/contact/contact-form";
 import { Mail, Phone, MapPin } from "lucide-react";
+import { useDoc } from "@/firebase/firestore/use-doc";
+import { doc } from "firebase/firestore";
+import { useFirestore } from "@/firebase";
+import { useMemoFirebase } from "@/firebase/provider";
+import { SiteSettings } from "@/lib/types";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function ContactPage() {
+  const firestore = useFirestore();
+  const settingsRef = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return doc(firestore, "settings", "main");
+  }, [firestore]);
+  const { data: settings, isLoading } = useDoc<SiteSettings>(settingsRef);
+
   return (
     <div className="py-16 sm:py-24 bg-background">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -17,31 +33,43 @@ export default function ContactPage() {
                 you shortly.
               </p>
               <dl className="mt-12 space-y-6 text-base text-muted-foreground">
-                <div className="flex gap-3">
-                  <dt className="flex-shrink-0">
-                    <span className="sr-only">Address</span>
-                    <MapPin className="h-6 w-6 text-accent" />
-                  </dt>
-                  <dd>123 Tech Avenue, Silicon Valley, CA 94000</dd>
-                </div>
-                <div className="flex gap-3">
-                  <dt className="flex-shrink-0">
-                    <span className="sr-only">Phone number</span>
-                    <Phone className="h-6 w-6 text-accent" />
-                  </dt>
-                  <dd>
-                    <a href="tel:+1 (234) 567-890" className="hover:text-primary">+1 (234) 567-890</a>
-                  </dd>
-                </div>
-                <div className="flex gap-3">
-                  <dt className="flex-shrink-0">
-                    <span className="sr-only">Email</span>
-                    <Mail className="h-6 w-6 text-accent" />
-                  </dt>
-                  <dd>
-                    <a href="mailto:info@vsoft.com" className="hover:text-primary">info@vsoft.com</a>
-                  </dd>
-                </div>
+                {isLoading ? (
+                  <>
+                    <div className="flex gap-3"><Skeleton className="h-6 w-6" /><Skeleton className="h-6 w-64" /></div>
+                    <div className="flex gap-3"><Skeleton className="h-6 w-6" /><Skeleton className="h-6 w-48" /></div>
+                    <div className="flex gap-3"><Skeleton className="h-6 w-6" /><Skeleton className="h-6 w-56" /></div>
+                  </>
+                ) : settings ? (
+                  <>
+                  <div className="flex gap-3">
+                    <dt className="flex-shrink-0">
+                      <span className="sr-only">Address</span>
+                      <MapPin className="h-6 w-6 text-accent" />
+                    </dt>
+                    <dd>{settings.address}</dd>
+                  </div>
+                  <div className="flex gap-3">
+                    <dt className="flex-shrink-0">
+                      <span className="sr-only">Phone number</span>
+                      <Phone className="h-6 w-6 text-accent" />
+                    </dt>
+                    <dd>
+                      <a href={`tel:${settings.phone}`} className="hover:text-primary">{settings.phone}</a>
+                    </dd>
+                  </div>
+                  <div className="flex gap-3">
+                    <dt className="flex-shrink-0">
+                      <span className="sr-only">Email</span>
+                      <Mail className="h-6 w-6 text-accent" />
+                    </dt>
+                    <dd>
+                      <a href={`mailto:${settings.email}`} className="hover:text-primary">{settings.email}</a>
+                    </dd>
+                  </div>
+                  </>
+                ) : (
+                  <p>Contact information not available.</p>
+                )}
               </dl>
             </div>
           </div>

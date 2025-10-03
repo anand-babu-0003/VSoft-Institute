@@ -24,6 +24,11 @@ import {
 } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 import React from "react";
+import { useDoc } from "@/firebase/firestore/use-doc";
+import { doc } from "firebase/firestore";
+import { useFirestore } from "@/firebase";
+import { useMemoFirebase } from "@/firebase/provider";
+import { SiteSettings } from "@/lib/types";
 
 const navLinks = [
   { href: "/", label: "Home", icon: GraduationCap },
@@ -36,6 +41,13 @@ const navLinks = [
 export function Header() {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = React.useState(false);
+
+  const firestore = useFirestore();
+  const settingsRef = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return doc(firestore, "settings", "main");
+  }, [firestore]);
+  const { data: settings } = useDoc<SiteSettings>(settingsRef);
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -62,7 +74,7 @@ export function Header() {
         <div className="hidden items-center gap-4 md:flex">
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
                 <Phone className="h-4 w-4 text-accent" />
-                <span>+1 (234) 567-890</span>
+                <span>{settings?.phone || ''}</span>
             </div>
             <Button asChild>
                 <Link href="/#dashboards">Dashboards</Link>
