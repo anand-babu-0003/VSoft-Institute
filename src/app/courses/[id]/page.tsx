@@ -3,8 +3,7 @@
 
 import Image from 'next/image';
 import { useDoc } from '@/firebase/firestore/use-doc';
-import { useDoc as useDocUnmemoized } from 'firebase/firestore/use-doc';
-import { doc, collection } from 'firebase/firestore';
+import { doc } from 'firebase/firestore';
 import { useFirestore } from '@/firebase';
 import { useMemoFirebase } from '@/firebase/provider';
 import type { Course, Instructor } from '@/lib/types';
@@ -24,6 +23,7 @@ import {
   BookOpen,
   Tag,
   DollarSign,
+  User,
 } from 'lucide-react';
 import Loading from './loading';
 
@@ -49,7 +49,7 @@ export default function CourseDetailPage({ params }: { params: { id: string } })
   }
 
   if (!course) {
-    return <div>Course not found</div>;
+    return <div className="text-center py-24">Course not found</div>;
   }
   
   const { title, longDescription, image: imageUrl, category, rating, duration, startDate, tags, syllabus, prising } = course;
@@ -83,45 +83,51 @@ export default function CourseDetailPage({ params }: { params: { id: string } })
             
             <div className="mt-12">
                 <h2 className="font-headline text-2xl font-semibold text-foreground flex items-center gap-2">
-                    <BookOpen className="h-6 w-6 text-accent" />
+                    <BookOpen className="h-6 w-6 text-primary" />
                     Syllabus
                 </h2>
-                <Accordion type="single" collapsible className="w-full mt-4">
-                    {syllabus && syllabus.map((item, index) => (
-                        <AccordionItem value={`item-${index}`} key={index}>
-                            <AccordionTrigger className="text-left hover:no-underline font-semibold">
-                                {item.title}
-                            </AccordionTrigger>
-                            <AccordionContent>
-                                {item.content}
-                            </AccordionContent>
-                        </AccordionItem>
-                    ))}
-                </Accordion>
+                {syllabus && syllabus.length > 0 ? (
+                  <Accordion type="single" collapsible className="w-full mt-4">
+                      {syllabus.map((item, index) => (
+                          <AccordionItem value={`item-${index}`} key={index}>
+                              <AccordionTrigger className="text-left hover:no-underline font-semibold">
+                                  {item.title}
+                              </AccordionTrigger>
+                              <AccordionContent>
+                                  {item.content}
+                              </AccordionContent>
+                          </AccordionItem>
+                      ))}
+                  </Accordion>
+                ) : (
+                  <p className="mt-4 text-muted-foreground">Syllabus is not yet available for this course.</p>
+                )}
             </div>
-            <div className="mt-12 flex items-center gap-2">
-                <Tag className="h-5 w-5 text-accent"/>
-                <h3 className="text-lg font-semibold">Tags:</h3>
-                <div className="flex flex-wrap gap-2">
-                    {tags.map((tag) => (
-                        <Badge key={tag} variant="secondary">{tag}</Badge>
-                    ))}
-                </div>
-            </div>
+            {tags && tags.length > 0 && (
+              <div className="mt-12 flex items-center gap-2">
+                  <Tag className="h-5 w-5 text-primary"/>
+                  <h3 className="text-lg font-semibold">Tags:</h3>
+                  <div className="flex flex-wrap gap-2">
+                      {tags.map((tag) => (
+                          <Badge key={tag} variant="secondary">{tag}</Badge>
+                      ))}
+                  </div>
+              </div>
+            )}
 
           </div>
 
           <div className="lg:col-span-1">
              <div className="sticky top-24 space-y-6">
                 <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg shadow-lg">
-                    <Image
-                    src={imageUrl || ''}
-                    alt={title}
-                    fill
-                    className="object-cover"
-                    />
+                    {imageUrl && <Image
+                      src={imageUrl}
+                      alt={title}
+                      fill
+                      className="object-cover"
+                    />}
                 </div>
-                 <div className="rounded-lg border bg-card p-6 text-card-foreground">
+                 <div className="rounded-lg border bg-card p-6 text-card-foreground shadow-sm">
                     <h3 className="font-headline text-xl font-semibold">Instructor</h3>
                     {instructor && instructor.name ? (
                         <div className="mt-4 flex items-center gap-4">
@@ -140,16 +146,19 @@ export default function CourseDetailPage({ params }: { params: { id: string } })
                         </div>
                         </div>
                     ) : (
-                        <p className="mt-4 text-muted-foreground">Instructor details not available.</p>
+                        <div className="mt-4 flex items-center gap-4 text-muted-foreground">
+                          <User className="h-8 w-8" />
+                          <p>Instructor details not available.</p>
+                        </div>
                     )}
                 </div>
-                <div className="rounded-lg border bg-card p-6 text-card-foreground">
+                <div className="rounded-lg border bg-card p-6 text-card-foreground shadow-sm">
                     <div className="flex items-center justify-between">
-                        <h3 className="font-headline text-xl font-semibold">Course Fee</h3>
+                        <h3 className="font-headline text-xl font-semibold flex items-center gap-2"><DollarSign className="h-5 w-5" /> Course Fee</h3>
                         <p className="text-2xl font-bold text-primary">${prising}</p>
                     </div>
                 </div>
-                <Button size="lg" className="w-full bg-accent hover:bg-accent/90 text-accent-foreground">
+                <Button size="lg" className="w-full">
                     Enroll Now
                 </Button>
                  <Button variant="outline" className="w-full">

@@ -1,10 +1,8 @@
+import type { Course, Instructor, BlogPost, Testimonial, Banner } from './types';
 
-import type { Banner, Course, Instructor, BlogPost, Testimonial } from './types';
-import { PlaceHolderImages } from './placeholder-images';
-
-// All data is now fetched from Firestore. These arrays are empty.
-export const instructors: Instructor[] = [];
+// This file is kept for type reference, but data is now fetched from Firestore.
 export const courses: Course[] = [];
+export const instructors: Instructor[] = [];
 export const blogPosts: BlogPost[] = [];
 export const testimonials: Testimonial[] = [];
 export const banners: Banner[] = [];

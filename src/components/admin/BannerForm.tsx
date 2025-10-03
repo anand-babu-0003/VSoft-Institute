@@ -46,11 +46,7 @@ export function BannerForm({ banner, onSubmit }: BannerFormProps) {
   });
 
   const handleSubmit = (values: BannerFormValues) => {
-    const finalValues = {
-        ...values,
-        id: banner?.id || `banner-${Date.now()}`,
-    };
-    onSubmit(finalValues as any);
+    onSubmit(values);
   };
 
   return (

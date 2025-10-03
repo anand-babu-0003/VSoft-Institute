@@ -31,7 +31,7 @@ export default function BlogDetailPage({ params }: { params: { id: string } }) {
   }
 
   if (!post) {
-    return <div>Post not found</div>;
+    return <div className="py-24 text-center">Post not found</div>;
   }
 
   const { title, tags, publishedAt, content, image: imageUrl } = post;
@@ -72,16 +72,16 @@ export default function BlogDetailPage({ params }: { params: { id: string } }) {
         </header>
 
         <div className="relative mt-8 aspect-video w-full overflow-hidden rounded-lg">
-            <Image
-            src={imageUrl || ''}
-            alt={title}
-            fill
-            className="object-cover"
-            priority
-            />
+            {imageUrl && <Image
+              src={imageUrl}
+              alt={title}
+              fill
+              className="object-cover"
+              priority
+            />}
         </div>
 
-        <div className="prose prose-lg dark:prose-invert mx-auto mt-8 max-w-none">
+        <div className="prose prose-lg dark:prose-invert mx-auto mt-8 max-w-none prose-p:text-muted-foreground prose-headings:text-foreground">
           <p>{content}</p>
         </div>
       </div>

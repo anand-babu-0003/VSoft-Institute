@@ -54,12 +54,7 @@ export function BlogPostForm({ post, onSubmit }: BlogPostFormProps) {
   });
 
   const handleSubmit = (values: BlogPostFormValues) => {
-    const finalValues = {
-        ...values,
-        id: post?.id || `blog-${Date.now()}`,
-        imageId: post?.imageId || `blog-${Date.now()}`,
-    };
-    onSubmit(finalValues as any);
+    onSubmit(values);
   };
 
   return (

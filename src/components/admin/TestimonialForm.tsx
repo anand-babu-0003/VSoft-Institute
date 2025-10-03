@@ -48,11 +48,7 @@ export function TestimonialForm({ testimonial, onSubmit }: TestimonialFormProps)
   });
 
   const handleSubmit = (values: TestimonialFormValues) => {
-    const finalValues = {
-        ...values,
-        id: testimonial?.id || `testimonial-${Date.now()}`,
-    };
-    onSubmit(finalValues as any);
+    onSubmit(values);
   };
 
   return (

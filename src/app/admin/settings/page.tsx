@@ -44,9 +44,10 @@ export default function SettingsPage() {
             <div className="space-y-2">
                 <Label>Primary Color</Label>
                 <div className="flex items-center gap-2">
-                    <div className="w-10 h-10 rounded-md border" style={{backgroundColor: "hsl(221, 83%, 53%)"}}></div>
-                    <Input defaultValue="#3b82f6" className="w-32" />
+                    <div className="w-10 h-10 rounded-md border" style={{backgroundColor: "hsl(var(--primary))"}}></div>
+                    <Input defaultValue="218 83% 53%" className="w-32" />
                 </div>
+                 <p className="text-xs text-muted-foreground">Set HSL value for primary color.</p>
             </div>
             <Button>Save Changes</Button>
           </CardContent>

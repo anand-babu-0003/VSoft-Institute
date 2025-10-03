@@ -1,5 +1,5 @@
 "use client"
-import { Bar, BarChart, CartesianGrid, XAxis, Pie, PieChart, Cell } from "recharts"
+import { Bar, BarChart, CartesianGrid, XAxis, Pie, PieChart, Cell, YAxis } from "recharts"
 import {
   Card,
   CardContent,
@@ -78,10 +78,10 @@ export default function AnalyticsPage() {
           </CardHeader>
           <CardContent>
             <ChartContainer config={{}} className="h-[300px]">
-              <BarChart data={courseRatings} layout="vertical" margin={{ left: 30 }}>
+              <BarChart data={courseRatings} layout="vertical" margin={{ left: 120 }}>
                 <CartesianGrid horizontal={false} />
                 <XAxis type="number" dataKey="rating" />
-                <YAxisWithCustomTick dataKey="name" type="category" />
+                <YAxis dataKey="name" type="category" width={80} tickLine={false} axisLine={false} />
                 <ChartTooltip
                   cursor={false}
                   content={<ChartTooltipContent hideLabel />}
@@ -95,15 +95,3 @@ export default function AnalyticsPage() {
     </div>
   )
 }
-
-const YAxisWithCustomTick = (props: any) => {
-    const { x, y, payload } = props;
-    const truncatedLabel = payload.value.length > 15 ? `${payload.value.substring(0, 15)}...` : payload.value;
-    return (
-        <g transform={`translate(${x},${y})`}>
-            <text x={0} y={0} dy={5} textAnchor="end" fill="#666" fontSize={12}>
-                {truncatedLabel}
-            </text>
-        </g>
-    );
-};

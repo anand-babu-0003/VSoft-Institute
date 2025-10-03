@@ -16,6 +16,7 @@ import { useFirestore } from "@/firebase";
 import { collection } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
 import type { Testimonial } from "@/lib/types";
+import { Skeleton } from "../ui/skeleton";
 
 export function TestimonialsSlider() {
   const firestore = useFirestore();
@@ -45,6 +46,13 @@ export function TestimonialsSlider() {
           className="w-full max-w-4xl mx-auto mt-12"
         >
           <CarouselContent>
+            {isLoading && [...Array(3)].map((_, i) => (
+                <CarouselItem key={i} className="md:basis-1/2 lg:basis-1/3">
+                    <div className="p-1">
+                        <Skeleton className="h-full w-full p-6 flex flex-col items-center justify-center rounded-lg min-h-[300px]" />
+                    </div>
+                </CarouselItem>
+            ))}
             {testimonials?.map((testimonial) => (
               <CarouselItem
                 key={testimonial.id}

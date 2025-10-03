@@ -23,18 +23,35 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { courses } from "@/lib/data";
+import { useCollection } from "@/firebase/firestore/use-collection";
+import { useFirestore } from "@/firebase";
+import { collection } from "firebase/firestore";
+import { useMemoFirebase } from "@/firebase/provider";
+import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { Course } from "@/lib/types";
 
 const formSchema = z.object({
   name: z.string().min(2, { message: "Name must be at least 2 characters." }),
   email: z.string().email({ message: "Please enter a valid email." }),
   phone: z.string().optional(),
-  course: z.string().optional(),
+  courseId: z.string().min(1, { message: "Please select a course." }),
   message: z.string().min(10, { message: "Message must be at least 10 characters." }),
 });
 
 export function ContactForm() {
   const { toast } = useToast();
+  const firestore = useFirestore();
+
+  const coursesQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, "courses");
+  }, [firestore]);
+  const { data: courses } = useCollection<Course>(coursesQuery);
+
+  const enquiriesRef = useMemoFirebase(() => {
+    if(!firestore) return null;
+    return collection(firestore, "enquiries");
+  }, [firestore]);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -42,18 +59,23 @@ export function ContactForm() {
       name: "",
       email: "",
       phone: "",
-      course: "",
+      courseId: "",
       message: "",
     },
   });
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    console.log("Form submitted:", values);
-    toast({
-      title: "Enquiry Sent!",
-      description: "Thank you for contacting us. We'll be in touch soon.",
-    });
-    form.reset();
+    if(enquiriesRef) {
+        addDocumentNonBlocking(enquiriesRef, {
+            ...values,
+            createdAt: new Date().toISOString(),
+        });
+        toast({
+            title: "Enquiry Sent!",
+            description: "Thank you for contacting us. We'll be in touch soon.",
+        });
+        form.reset();
+    }
   }
 
   return (
@@ -104,7 +126,7 @@ export function ContactForm() {
             />
             <FormField
             control={form.control}
-            name="course"
+            name="courseId"
             render={({ field }) => (
                 <FormItem>
                 <FormLabel>Course of Interest</FormLabel>
@@ -115,8 +137,8 @@ export function ContactForm() {
                     </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                    {courses.map((course) => (
-                        <SelectItem key={course.id} value={course.title}>
+                    {courses?.map((course) => (
+                        <SelectItem key={course.id} value={course.id}>
                         {course.title}
                         </SelectItem>
                     ))}

@@ -46,12 +46,7 @@ export function InstructorForm({ instructor, onSubmit }: InstructorFormProps) {
   });
 
   const handleSubmit = (values: InstructorFormValues) => {
-    const finalValues = {
-        ...values,
-        id: instructor?.id || `instr-${Date.now()}`,
-        imageId: instructor?.imageId || `trainer-${Date.now()}`
-    };
-    onSubmit(finalValues as any);
+    onSubmit(values);
   };
 
   return (
