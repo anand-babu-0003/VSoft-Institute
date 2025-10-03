@@ -1,9 +1,6 @@
 
 import { Sidebar, SidebarProvider, SidebarTrigger, SidebarInset } from "@/components/ui/sidebar";
 import { AdminSidebar } from "@/components/admin/sidebar";
-import { Button } from "@/components/ui/button";
-import Link from "next/link";
-import { Home } from "lucide-react";
 
 export default function AdminLayout({
   children,
@@ -16,15 +13,9 @@ export default function AdminLayout({
         <AdminSidebar />
       </Sidebar>
       <SidebarInset>
-        <header className="flex items-center justify-between p-4 border-b">
+        <header className="flex items-center justify-start p-4 border-b md:hidden">
             <SidebarTrigger />
-            <h1 className="text-2xl font-bold">Admin Panel</h1>
-            <Button asChild variant="outline">
-                <Link href="/">
-                    <Home className="mr-2 h-4 w-4" />
-                    Home
-                </Link>
-            </Button>
+            <h1 className="text-xl font-bold ml-4">Admin Panel</h1>
         </header>
         <main>{children}</main>
       </SidebarInset>
