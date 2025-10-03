@@ -1,6 +1,7 @@
+
 "use client";
 
-import { useUser, useAuth, useFirestore, useFirebase } from "@/firebase/provider";
+import { useUser } from "@/firebase/provider";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { doc, getDoc } from "firebase/firestore";
@@ -8,6 +9,7 @@ import { Sidebar, SidebarProvider, SidebarTrigger, SidebarInset } from "@/compon
 import { AdminSidebar } from "@/components/admin/sidebar";
 import { Button } from "@/components/ui/button";
 import { signOut } from "firebase/auth";
+import { useFirebase } from "@/firebase";
 
 export default function AdminLayout({
   children,
@@ -21,12 +23,11 @@ export default function AdminLayout({
   const { firestore, auth } = useFirebase();
 
   useEffect(() => {
-    if (!isUserLoading && firestore) {
-      if (user) {
+    if (!isUserLoading && firestore && user) {
         const checkAdmin = async () => {
-          const adminRef = doc(firestore, "roles_admin", user.uid);
-          const adminDoc = await getDoc(adminRef);
-          if (adminDoc.exists()) {
+          const userRef = doc(firestore, "users", user.uid);
+          const userDoc = await getDoc(userRef);
+          if (userDoc.exists() && userDoc.data().role === 'admin') {
             setIsAdmin(true);
           } else {
             router.push("/login");
@@ -34,9 +35,8 @@ export default function AdminLayout({
           setIsLoading(false);
         };
         checkAdmin();
-      } else {
+    } else if (!isUserLoading && !user) {
         router.push("/login");
-      }
     }
   }, [user, isUserLoading, router, firestore]);
 

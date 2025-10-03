@@ -1,27 +1,58 @@
+
 'use client';
 
 import { useState } from 'react';
-import { useAuth } from '@/firebase/provider';
+import { useAuth, useFirebase } from '@/firebase/provider';
 import { useRouter } from 'next/navigation';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
+import { doc, getDoc } from 'firebase/firestore';
+import Link from 'next/link';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const auth = useAuth();
+  const { firestore } = useFirebase();
   const router = useRouter();
   const { toast } = useToast();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!auth || !firestore) {
+        toast({ title: "Error", description: "Firebase not initialized", variant: "destructive" });
+        return;
+    }
     try {
-      await signInWithEmailAndPassword(auth, email, password);
-      router.push('/admin');
+      const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      const user = userCredential.user;
+
+      const userDocRef = doc(firestore, "users", user.uid);
+      const userDoc = await getDoc(userDocRef);
+
+      if (userDoc.exists()) {
+        const userData = userDoc.data();
+        switch (userData.role) {
+            case 'admin':
+                router.push('/admin');
+                break;
+            case 'instructor':
+                router.push('/instructor');
+                break;
+            case 'student':
+                router.push('/student');
+                break;
+            default:
+                router.push('/');
+        }
+      } else {
+        throw new Error("User role not found.");
+      }
+
     } catch (error: any) {
       toast({
         title: "Login Failed",
@@ -36,7 +67,7 @@ export default function LoginPage() {
     <div className="flex items-center justify-center min-h-screen bg-secondary">
       <Card className="mx-auto max-w-sm">
         <CardHeader>
-          <CardTitle className="text-2xl">Admin Login</CardTitle>
+          <CardTitle className="text-2xl">Login</CardTitle>
           <CardDescription>
             Enter your email below to login to your account
           </CardDescription>
@@ -71,6 +102,12 @@ export default function LoginPage() {
             </Button>
           </form>
         </CardContent>
+        <CardFooter className="text-center text-sm">
+            Don&apos;t have an account?{' '}
+            <Link href="/register" className="underline ml-1">
+                Sign up
+            </Link>
+        </CardFooter>
       </Card>
     </div>
   );

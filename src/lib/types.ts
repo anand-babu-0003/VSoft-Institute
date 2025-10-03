@@ -1,4 +1,5 @@
 
+
 export interface Banner {
   id: string;
   imageUrl: string;
@@ -58,4 +59,15 @@ export interface Testimonial {
   photoUrl: string;
   imageId: string;
   rating: number;
+}
+
+
+export type UserRole = 'student' | 'instructor' | 'admin';
+
+export interface User {
+  uid: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  enrolledCourses?: string[];
 }

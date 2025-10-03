@@ -271,7 +271,8 @@
         },
         "role": {
           "type": "string",
-          "description": "Role of the user (e.g., student, admin)."
+          "description": "Role of the user (e.g., student, admin, instructor).",
+          "enum": ["student", "admin", "instructor"]
         },
         "enrolledCourses": {
           "type": "array",
@@ -284,8 +285,7 @@
       "required": [
         "name",
         "email",
-        "role",
-        "enrolledCourses"
+        "role"
       ]
     },
     "Banner": {
@@ -317,8 +317,7 @@
   },
   "auth": {
     "providers": [
-      "password",
-      "anonymous"
+      "password"
     ]
   },
   "firestore": {
