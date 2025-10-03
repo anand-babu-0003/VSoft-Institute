@@ -16,6 +16,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { Course } from "@/lib/types";
+import { getInstructorById } from "@/lib/data";
+import { PlaceHolderImages } from "@/lib/placeholder-images";
 
 const formSchema = z.object({
   title: z.string().min(2, "Title must be at least 2 characters."),
@@ -67,10 +69,15 @@ export function CourseForm({ course, onSubmit }: CourseFormProps) {
   });
 
   const handleSubmit = (values: CourseFormValues) => {
+    // Re-join data that is not directly on the form
+    const instructor = getInstructorById(values.instructorId);
+    const image = PlaceHolderImages.find(img => img.id === values.imageId);
+
     const finalValues = {
         ...values,
-        image: course?.image || '', // Preserve existing image or set empty
-        syllabus: course?.syllabus || [], // Preserve existing syllabus or set empty
+        id: course?.id || `course-${Date.now()}`, // Generate new ID if not present
+        image: image?.imageUrl || '',
+        syllabus: course?.syllabus || [], // Preserve existing syllabus
     };
     onSubmit(finalValues as any);
   };
