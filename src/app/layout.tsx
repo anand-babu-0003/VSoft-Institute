@@ -1,4 +1,8 @@
+
+"use client";
+
 import type { Metadata } from 'next';
+import { usePathname } from 'next/navigation';
 import './globals.css';
 import { cn } from '@/lib/utils';
 import { Toaster } from '@/components/ui/toaster';
@@ -6,16 +10,15 @@ import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 
-export const metadata: Metadata = {
-  title: 'VSoft Institute - Premier Tech Education',
-  description: 'Your gateway to a successful career in tech. Offering courses in Full Stack, Cyber Security, AI, Cloud, and more.',
-};
 
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const pathname = usePathname();
+  const isAdminPage = pathname.startsWith('/admin');
+
   return (
     <html lang="en" className="scroll-smooth">
       <head>
@@ -25,6 +28,8 @@ export default function RootLayout({
           href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
           rel="stylesheet"
         />
+        <title>VSoft Institute - Premier Tech Education</title>
+        <meta name="description" content="Your gateway to a successful career in tech. Offering courses in Full Stack, Cyber Security, AI, Cloud, and more." />
       </head>
       <body
         className={cn(
@@ -32,9 +37,9 @@ export default function RootLayout({
         )}
       >
         <FirebaseClientProvider>
-          <Header />
+          {!isAdminPage && <Header />}
           <main className="flex-1">{children}</main>
-          <Footer />
+          {!isAdminPage && <Footer />}
           <Toaster />
         </FirebaseClientProvider>
       </body>
