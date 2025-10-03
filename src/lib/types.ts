@@ -56,6 +56,15 @@ export interface Testimonial {
   rating: number;
 }
 
+export interface Enquiry {
+    id: string;
+    name: string;
+    email: string;
+    phone?: string;
+    courseId: string;
+    message: string;
+    createdAt: string;
+}
 
 export type UserRole = 'student' | 'instructor' | 'admin';
 
