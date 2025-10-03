@@ -1,3 +1,4 @@
+
 "use client";
 
 import Image from "next/image";
@@ -44,13 +45,15 @@ export function HeroCarousel() {
           {banners?.map((banner, index) => (
             <CarouselItem key={banner.id}>
               <div className="relative h-[60vh] min-h-[400px] w-full">
-                <Image
-                  src={banner.imageUrl}
-                  alt={banner.headline}
-                  fill
-                  className="object-cover"
-                  priority={index === 0}
-                />
+                {banner.imageUrl && (
+                  <Image
+                    src={banner.imageUrl}
+                    alt={banner.headline}
+                    fill
+                    className="object-cover"
+                    priority={index === 0}
+                  />
+                )}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-center text-white">
                   <div className="container mx-auto px-4">
