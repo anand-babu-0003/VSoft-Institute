@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { collection, doc } from "firebase/firestore";
-import { useFirestore } from "@/firebase/provider";
+import { useFirestore } from "@/firebase";
 import { useCollection } from "@/firebase/firestore/use-collection";
 import { Button } from "@/components/ui/button";
 import {
@@ -27,6 +27,7 @@ import {
 } from "@/firebase/non-blocking-updates";
 import { CourseForm } from "@/components/admin/CourseForm";
 import { useToast } from "@/hooks/use-toast";
+import { useMemoFirebase } from "@/firebase/provider";
 
 export default function CoursesPage() {
   const firestore = useFirestore();
@@ -34,7 +35,7 @@ export default function CoursesPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingCourse, setEditingCourse] = useState<Course | null>(null);
 
-  const coursesQuery = useMemo(() => {
+  const coursesQuery = useMemoFirebase(() => {
     if (!firestore) return null;
     return collection(firestore, "courses");
   }, [firestore]);
@@ -51,7 +52,7 @@ export default function CoursesPage() {
   };
 
   const handleDeleteCourse = (id: string) => {
-    if (confirm("Are you sure you want to delete this course?")) {
+    if (confirm("Are you sure you want to delete this course?") && firestore) {
         const courseRef = doc(firestore, "courses", id);
         deleteDocumentNonBlocking(courseRef);
         toast({ title: "Course deleted successfully" });
@@ -59,7 +60,7 @@ export default function CoursesPage() {
   };
 
   const onCourseFormSubmit = (values: any) => {
-    if (editingCourse) {
+    if (editingCourse && firestore) {
       const courseRef = doc(firestore, "courses", editingCourse.id);
       updateDocumentNonBlocking(courseRef, values);
       toast({ title: "Course updated successfully" });
@@ -87,7 +88,7 @@ export default function CoursesPage() {
               </DialogTitle>
             </DialogHeader>
             <CourseForm
-              course={editingCourse}
+              course={editingCourse as Course | null}
               onSubmit={onCourseFormSubmit}
             />
           </DialogContent>

@@ -55,7 +55,6 @@ export function CourseForm({ course, onSubmit }: CourseFormProps) {
       instructorId: "instr-1", // Default instructor
       imageId: "course-full-stack", // Default image
       tags: "",
-      syllabus: [],
   };
 
   const form = useForm<CourseFormValues>({
