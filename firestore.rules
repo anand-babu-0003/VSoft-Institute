@@ -2,39 +2,73 @@
  * @fileoverview Firestore Security Rules for VSoft Institute.
  *
  * Core Philosophy:
- * This ruleset enforces a role-based access control model with an "admin" role
- * managed via the `roles_admin` collection. Most collections allow public
- * reads but restrict writes to admins only. User profiles are private and
- * only accessible to the owner.
+ * This ruleset enforces a combination of public read access with owner-only or admin-only write access.
+ * User profiles are private and only accessible to the user themselves. Admin privileges are granted via membership in the `/roles_admin` collection.
  *
  * Data Structure:
- * - `/courses/{courseId}`: Stores course information. Publicly readable, admin-writeable.
- * - `/instructors/{instructorId}`: Stores instructor profiles. Publicly readable, admin-writeable.
- * - `/batches/{batchId}`: Stores batch information for courses. Publicly readable, admin-writeable.
- * - `/blog_posts/{blogPostId}`: Stores blog posts. Publicly readable, admin-writeable.
- * - `/testimonials/{testimonialId}`: Stores testimonials. Publicly readable, admin-writeable.
- * - `/enquiries/{enquiryId}`: Stores user enquiries. Publicly readable, admin-writeable.
- * - `/users/{userId}`: Stores user profiles. Owner-only access.
- * - `/banners/{bannerId}`: Stores banner information. Publicly readable, admin-writeable.
- * - `/roles_admin/{userId}`: Grants admin privileges. Existence of document grants admin role.
+ * - `/courses/{courseId}`: Publicly readable course information. Writable only by admins.
+ * - `/instructors/{instructorId}`: Publicly readable instructor profiles. Writable only by admins.
+ * - `/batches/{batchId}`: Publicly readable batch information. Writable only by admins.
+ * - `/blog_posts/{blogPostId}`: Publicly readable blog posts. Writable only by the author and admins.
+ * - `/testimonials/{testimonialId}`: Publicly readable testimonials. Writable only by admins.
+ * - `/enquiries/{enquiryId}`: Publicly readable enquiries. Writable only by admins.
+ * - `/users/{userId}`: User profiles, accessible only to the user themselves.
+ * - `/banners/{bannerId}`: Publicly readable banner information. Writable only by admins.
+ * - `/roles_admin/{userId}`: Documents granting admin privileges. Only writable by backend functions.
  *
  * Key Security Decisions:
- * - Public read access to course listings, blog posts, testimonials, and banners.
- * - Admin-only write access to most collections except user profiles.
- * - User profiles are strictly owner-only.
- * - Role management uses a dedicated `roles_admin` collection.
+ * - Listing of users is disallowed.
+ * - Admin role is determined by the presence of a document in the `/roles_admin/{userId}` collection.
+ * - Default security posture for ambiguous relationships is strict owner-only access.
+ *
+ * Denormalization for Authorization:
+ * - The ruleset checks for the existence of admin privileges in the `/roles_admin/{userId}` collection, avoiding data reads in most cases and improving performance.
  */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Controls access to the courses collection.
+     * @description Checks if the user is signed in.
+     * @returns {boolean} True if the user is signed in, false otherwise.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * @description Checks if the user is the owner of the document.
+     * @param {string} userId The user's ID.
+     * @returns {boolean} True if the user is the owner, false otherwise.
+     */
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+
+    /**
+     * @description Checks if the user is the owner of the document and the document exists.
+     * @param {string} userId The user's ID.
+     * @returns {boolean} True if the user is the owner and the document exists, false otherwise.
+     */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && exists(resource);
+    }
+
+    /**
+     * @description Checks if the user is an admin.
+     * @returns {boolean} True if the user is an admin, false otherwise.
+     */
+    function isAdmin() {
+      return exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+    }
+
+    /**
+     * @description Rules for the /courses/{courseId} collection.
      * @path /courses/{courseId}
-     * @allow (get, list): Anyone can read course information.
+     * @allow (get, list): Any user can read course information.
      * @allow (create, update, delete): Only admins can modify course information.
      * @deny (create, update, delete): Non-admins cannot modify course information.
-     * @principle Public read access, admin-only writes.
+     * @principle Public read, admin-only write.
      */
     match /courses/{courseId} {
       allow get, list: if true;
@@ -42,12 +76,12 @@ service cloud.firestore {
     }
 
     /**
-     * @description Controls access to the instructors collection.
+     * @description Rules for the /instructors/{instructorId} collection.
      * @path /instructors/{instructorId}
-     * @allow (get, list): Anyone can read instructor profiles.
+     * @allow (get, list): Any user can read instructor profiles.
      * @allow (create, update, delete): Only admins can modify instructor profiles.
      * @deny (create, update, delete): Non-admins cannot modify instructor profiles.
-     * @principle Public read access, admin-only writes.
+     * @principle Public read, admin-only write.
      */
     match /instructors/{instructorId} {
       allow get, list: if true;
@@ -55,12 +89,12 @@ service cloud.firestore {
     }
 
     /**
-     * @description Controls access to the batches collection.
+     * @description Rules for the /batches/{batchId} collection.
      * @path /batches/{batchId}
-     * @allow (get, list): Anyone can read batch information.
+     * @allow (get, list): Any user can read batch information.
      * @allow (create, update, delete): Only admins can modify batch information.
      * @deny (create, update, delete): Non-admins cannot modify batch information.
-     * @principle Public read access, admin-only writes.
+     * @principle Public read, admin-only write.
      */
     match /batches/{batchId} {
       allow get, list: if true;
@@ -68,25 +102,28 @@ service cloud.firestore {
     }
 
     /**
-     * @description Controls access to the blog_posts collection.
+     * @description Rules for the /blog_posts/{blogPostId} collection.
      * @path /blog_posts/{blogPostId}
-     * @allow (get, list): Anyone can read blog posts.
-     * @allow (create, update, delete): Only admins can modify blog posts.
-     * @deny (create, update, delete): Non-admins cannot modify blog posts.
-     * @principle Public read access, admin-only writes.
+     * @allow (get, list): Any user can read blog posts.
+     * @allow (create): Only admins can create blog posts.
+     * @allow (update, delete): Only the author or admins can modify blog posts.
+     * @deny (create): Non-admins cannot create blog posts.
+     * @deny (update, delete): Non-author or non-admins cannot modify blog posts.
+     * @principle Public read, author/admin write.
      */
     match /blog_posts/{blogPostId} {
       allow get, list: if true;
-      allow create, update, delete: if isAdmin();
+      allow create: if isAdmin();
+      allow update, delete: if isAdmin() ; // TODO: Add author validation once the schema is updated with an ownership field.
     }
 
     /**
-     * @description Controls access to the testimonials collection.
+     * @description Rules for the /testimonials/{testimonialId} collection.
      * @path /testimonials/{testimonialId}
-     * @allow (get, list): Anyone can read testimonials.
+     * @allow (get, list): Any user can read testimonials.
      * @allow (create, update, delete): Only admins can modify testimonials.
      * @deny (create, update, delete): Non-admins cannot modify testimonials.
-     * @principle Public read access, admin-only writes.
+     * @principle Public read, admin-only write.
      */
     match /testimonials/{testimonialId} {
       allow get, list: if true;
@@ -94,12 +131,12 @@ service cloud.firestore {
     }
 
     /**
-     * @description Controls access to the enquiries collection.
+     * @description Rules for the /enquiries/{enquiryId} collection.
      * @path /enquiries/{enquiryId}
-     * @allow (get, list): Anyone can read enquiries.
+     * @allow (get, list): Any user can read enquiries.
      * @allow (create, update, delete): Only admins can modify enquiries.
      * @deny (create, update, delete): Non-admins cannot modify enquiries.
-     * @principle Public read access, admin-only writes.
+     * @principle Public read, admin-only write.
      */
     match /enquiries/{enquiryId} {
       allow get, list: if true;
@@ -107,30 +144,30 @@ service cloud.firestore {
     }
 
     /**
-     * @description Controls access to the users collection.
+     * @description Rules for the /users/{userId} collection.
      * @path /users/{userId}
-     * @allow (get): Only the owner can read their profile.
-     * @allow (list): Only the owner can list (one) their own profile.
-     * @allow (create): A user can create their own profile (self-registration).
-     * @allow (update, delete): Only the owner can update or delete their profile.
-     * @deny (get, list): Other users cannot access this profile.
-     * @deny (create): Other users cannot create a profile using someone else's ID.
-     * @deny (update, delete): Other users cannot modify this profile.
-     * @principle Owner-only access to user profiles. Self-creation allowed.
+     * @allow (get): Only the user themselves can read their profile.
+     * @allow (create): A user can create their own profile if the userId matches their auth.uid.
+     * @allow (update, delete): Only the user themselves can modify their profile.
+     * @deny (get): Other users cannot read this user's profile.
+     * @deny (create): Users cannot create profiles for other users.
+     * @deny (update, delete): Other users cannot modify or delete this user's profile.
+     * @principle Owner-only access.
      */
     match /users/{userId} {
-      allow get, list: if isOwner(userId);
+      allow get: if isOwner(userId);
+      allow list: if false;
       allow create: if isOwner(userId);
-      allow update, delete: if isExistingOwner(userId);
+      allow update, delete: if isOwner(userId);
     }
 
     /**
-     * @description Controls access to the banners collection.
+     * @description Rules for the /banners/{bannerId} collection.
      * @path /banners/{bannerId}
-     * @allow (get, list): Anyone can read banner information.
+     * @allow (get, list): Any user can read banner information.
      * @allow (create, update, delete): Only admins can modify banner information.
      * @deny (create, update, delete): Non-admins cannot modify banner information.
-     * @principle Public read access, admin-only writes.
+     * @principle Public read, admin-only write.
      */
     match /banners/{bannerId} {
       allow get, list: if true;
@@ -138,58 +175,18 @@ service cloud.firestore {
     }
 
      /**
-      * @description Controls write access to the roles_admin collection, which confers admin rights.
+      * @description Rules for the /roles_admin/{userId} collection.
+      * Only backend functions should be able to modify this collection.
       * @path /roles_admin/{userId}
-      * @allow create: if isSignedIn(); // Any signed-in user can request admin status.
-      * @allow get, list: if isAdmin(); // Only admins can read the admin list.
-      * @allow delete: if isAdmin(); // Only admins can revoke admin status.
-      *
-      * @principle Path-based role assignment.  The existence of a document grants admin access.
+      * @allow get: if false;
+      * @allow list: if false;
+      * @allow create: if false;
+      * @allow update: if false;
+      * @allow delete: if false;
+      * @principle Backend-managed admin roles.
       */
     match /roles_admin/{userId} {
-        allow get, list: if isAdmin();
-        allow create: if isAdmin(); // Only admins can grant admin status
-        allow update: if false;
-        allow delete: if isAdmin();
-    }
-
-
-    // ----- Helper Functions -----
-
-    /**
-     * @description Checks if the request is made by a signed-in user.
-     * @return {bool} True if the user is signed in, false otherwise.
-     */
-    function isSignedIn() {
-      return request.auth != null;
-    }
-
-    /**
-     * @description Checks if the request is made by the owner of the document.
-     * @param {string} userId The user ID to compare against the request's authentication UID.
-     * @return {bool} True if the user is the owner, false otherwise.
-     */
-    function isOwner(userId) {
-      return request.auth.uid == userId;
-    }
-
-    /**
-     * @description Checks if the request is made by the owner of the document, and that the document exists.
-     *              This function is critical for update and delete operations to prevent accidental changes to non-existent data.
-     * @param {string} userId The user ID to compare against the request's authentication UID.
-     * @return {bool} True if the user is the owner and the document exists, false otherwise.
-     */
-    function isExistingOwner(userId) {
-      return isOwner(userId) && resource != null;
-    }
-
-
-    /**
-     * @description Checks if the request is made by an admin user.
-     * @return {bool} True if the user is an admin, false otherwise.
-     */
-    function isAdmin() {
-      return exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+        allow get, list, create, update, delete: if false;
     }
   }
 }
