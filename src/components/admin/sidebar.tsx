@@ -6,7 +6,7 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
 } from "@/components/ui/sidebar"
-import { BookOpen, LayoutDashboard } from "lucide-react"
+import { BookOpen, LayoutDashboard, Users, FileText, MessageSquare, Star, Image as ImageIcon } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 
@@ -34,6 +34,39 @@ export function AdminSidebar() {
             <Link href="/admin/courses">
               <BookOpen />
               Courses
+            </Link>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+        <SidebarMenuItem>
+          <SidebarMenuButton
+            asChild
+            isActive={pathname.startsWith("/admin/instructors")}
+          >
+            <Link href="/admin/instructors">
+              <Users />
+              Instructors
+            </Link>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+         <SidebarMenuItem>
+          <SidebarMenuButton
+            asChild
+            isActive={pathname.startsWith("/admin/blog-posts")}
+          >
+            <Link href="/admin/blog-posts">
+              <FileText />
+              Blog Posts
+            </Link>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+         <SidebarMenuItem>
+          <SidebarMenuButton
+            asChild
+            isActive={pathname.startsWith("/admin/banners")}
+          >
+            <Link href="/admin/banners">
+              <ImageIcon />
+              Banners
             </Link>
           </SidebarMenuButton>
         </SidebarMenuItem>
