@@ -26,6 +26,7 @@ import type { Enquiry } from "@/lib/types";
 import { useMemoFirebase } from "@/firebase/provider";
 import { deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 import { useToast } from "@/hooks/use-toast";
+import { Badge } from "@/components/ui/badge";
 
 export default function EnquiriesPage() {
   const firestore = useFirestore();
@@ -49,7 +50,7 @@ export default function EnquiriesPage() {
   return (
     <div className="p-4 md:p-8">
       <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-bold">Enquiries</h2>
+        <h2 className="text-2xl font-bold">Inbox / Enquiries</h2>
       </div>
       {isLoading ? (
         <p>Loading enquiries...</p>
@@ -70,24 +71,24 @@ export default function EnquiriesPage() {
                 <TableRow key={enquiry.id}>
                   <TableCell className="font-medium">{enquiry.name}</TableCell>
                   <TableCell>{enquiry.email}</TableCell>
-                  <TableCell>{enquiry.courseId}</TableCell>
+                  <TableCell><Badge variant="outline">{enquiry.courseId}</Badge></TableCell>
                   <TableCell>{new Date(enquiry.createdAt).toLocaleDateString()}</TableCell>
                   <TableCell>
                     <div className="flex gap-2">
                         <AlertDialog>
                             <AlertDialogTrigger asChild>
-                                <Button variant="outline" size="sm">View</Button>
+                                <Button variant="outline" size="sm">View Message</Button>
                             </AlertDialogTrigger>
                             <AlertDialogContent>
                                 <AlertDialogHeader>
-                                <AlertDialogTitle>{enquiry.name}</AlertDialogTitle>
+                                <AlertDialogTitle>Enquiry from: {enquiry.name}</AlertDialogTitle>
                                 <AlertDialogDescription asChild>
                                     <div className="space-y-4 pt-4 text-sm">
                                         <p><span className="font-semibold text-foreground">Email:</span> {enquiry.email}</p>
-                                        <p><span className="font-semibold text-foreground">Phone:</span> {enquiry.phone}</p>
-                                        <p><span className="font-semibold text-foreground">Course:</span> {enquiry.courseId}</p>
-                                        <p><span className="font-semibold text-foreground">Message:</span></p>
-                                        <p className="border p-2 rounded-md bg-muted">{enquiry.message}</p>
+                                        <p><span className="font-semibold text-foreground">Phone:</span> {enquiry.phone || 'N/A'}</p>
+                                        <p><span className="font-semibold text-foreground">Course of Interest:</span> {enquiry.courseId}</p>
+                                        <p className="font-semibold text-foreground">Message:</p>
+                                        <div className="border p-4 rounded-md bg-muted text-muted-foreground">{enquiry.message}</div>
                                     </div>
                                 </AlertDialogDescription>
                                 </AlertDialogHeader>

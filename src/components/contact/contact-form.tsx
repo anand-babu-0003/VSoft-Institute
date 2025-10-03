@@ -138,7 +138,7 @@ export function ContactForm() {
                     </FormControl>
                     <SelectContent>
                     {courses?.map((course) => (
-                        <SelectItem key={course.id} value={course.id}>
+                        <SelectItem key={course.id} value={course.title}>
                         {course.title}
                         </SelectItem>
                     ))}
