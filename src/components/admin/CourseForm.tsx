@@ -2,7 +2,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { useForm, useFieldArray } from "react-hook-form";
 import * as z from "zod";
 import { Button } from "@/components/ui/button";
 import {
@@ -17,6 +17,13 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { Course } from "@/lib/types";
 import { useEffect } from "react";
+import { Card, CardHeader, CardTitle, CardContent } from "../ui/card";
+import { Trash } from "lucide-react";
+
+const syllabusSchema = z.object({
+  title: z.string().min(1, "Syllabus title is required"),
+  content: z.string().min(1, "Syllabus content is required"),
+});
 
 const formSchema = z.object({
   title: z.string().min(2, "Title must be at least 2 characters."),
@@ -30,6 +37,7 @@ const formSchema = z.object({
   instructorId: z.string(),
   image: z.string().url("Please provide a valid image URL"),
   tags: z.string().transform(val => val.split(',').map(s => s.trim()).filter(s => s.length > 0)),
+  syllabus: z.array(syllabusSchema).optional(),
 });
 
 type CourseFormValues = z.infer<typeof formSchema>;
@@ -63,12 +71,27 @@ export function CourseForm({ course, onSubmit }: CourseFormProps) {
     }
   });
 
+  const { fields, append, remove } = useFieldArray({
+    control: form.control,
+    name: "syllabus"
+  });
+
   useEffect(() => {
     if (course) {
         form.reset({
             ...course,
+            title: course.title || "",
+            category: course.category || "",
+            description: course.description || "",
+            longDescription: course.longDescription || "",
+            price: course.price || 0,
+            duration: course.duration || "",
+            rating: course.rating || 0,
+            instructorId: course.instructorId || "instr-1",
+            image: course.image || "",
             startDate: course.startDate ? new Date(course.startDate).toISOString().split('T')[0] : '',
-            tags: course.tags.join(', '),
+            tags: course.tags?.join(', ') || '',
+            syllabus: course.syllabus || [],
         });
     } else {
         form.reset({
@@ -80,11 +103,7 @@ export function CourseForm({ course, onSubmit }: CourseFormProps) {
   }, [course, form]);
 
   const handleSubmit = (values: CourseFormValues) => {
-    const finalValues = {
-        ...values,
-        syllabus: course?.syllabus || [],
-    };
-    onSubmit(finalValues as any);
+    onSubmit(values);
   };
 
   return (
@@ -228,6 +247,51 @@ export function CourseForm({ course, onSubmit }: CourseFormProps) {
                 </FormItem>
             )}
             />
+        
+        <Card>
+            <CardHeader>
+                <CardTitle>Syllabus</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                {fields.map((field, index) => (
+                    <div key={field.id} className="grid grid-cols-[1fr_1fr_auto] gap-4 items-end p-4 border rounded-lg">
+                        <FormField
+                            control={form.control}
+                            name={`syllabus.${index}.title`}
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Module Title</FormLabel>
+                                    <FormControl><Input {...field} placeholder="Module Title" /></FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <FormField
+                            control={form.control}
+                            name={`syllabus.${index}.content`}
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Module Content</FormLabel>
+                                    <FormControl><Textarea {...field} placeholder="Module content..." /></FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                         <Button type="button" variant="destructive" size="icon" onClick={() => remove(index)}>
+                            <Trash className="h-4 w-4" />
+                        </Button>
+                    </div>
+                ))}
+                <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => append({ title: '', content: '' })}
+                >
+                    Add Syllabus Module
+                </Button>
+            </CardContent>
+        </Card>
+
         <Button type="submit">
           {course ? "Update Course" : "Create Course"}
         </Button>

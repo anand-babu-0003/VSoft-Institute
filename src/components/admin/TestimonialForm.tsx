@@ -1,3 +1,4 @@
+
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -15,6 +16,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { Testimonial } from "@/lib/types";
+import { useEffect } from "react";
 
 const formSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters."),
@@ -32,20 +34,28 @@ interface TestimonialFormProps {
 }
 
 export function TestimonialForm({ testimonial, onSubmit }: TestimonialFormProps) {
-  const defaultValues = testimonial ? {
-      ...testimonial,
-  } : {
+  const form = useForm<TestimonialFormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
       name: "",
       role: "",
       text: "",
       photoUrl: "",
       rating: 5,
-  };
-
-  const form = useForm<TestimonialFormValues>({
-    resolver: zodResolver(formSchema),
-    defaultValues,
+    },
   });
+
+  useEffect(() => {
+    if (testimonial) {
+      form.reset({
+        name: testimonial.name || "",
+        role: testimonial.role || "",
+        text: testimonial.text || "",
+        photoUrl: testimonial.photoUrl || "",
+        rating: testimonial.rating || 5,
+      });
+    }
+  }, [testimonial, form]);
 
   const handleSubmit = (values: TestimonialFormValues) => {
     onSubmit(values);

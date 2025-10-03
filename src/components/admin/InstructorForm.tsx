@@ -1,3 +1,4 @@
+
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -15,6 +16,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { Instructor } from "@/lib/types";
+import { useEffect } from "react";
 
 const formSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters."),
@@ -31,19 +33,26 @@ interface InstructorFormProps {
 }
 
 export function InstructorForm({ instructor, onSubmit }: InstructorFormProps) {
-  const defaultValues = instructor ? {
-      ...instructor,
-  } : {
+  const form = useForm<InstructorFormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
       name: "",
       specialization: "",
       bio: "",
       photoUrl: "",
-  };
-
-  const form = useForm<InstructorFormValues>({
-    resolver: zodResolver(formSchema),
-    defaultValues,
+    },
   });
+
+  useEffect(() => {
+    if (instructor) {
+      form.reset({
+        name: instructor.name || "",
+        specialization: instructor.specialization || "",
+        bio: instructor.bio || "",
+        photoUrl: instructor.photoUrl || "",
+      });
+    }
+  }, [instructor, form]);
 
   const handleSubmit = (values: InstructorFormValues) => {
     onSubmit(values);

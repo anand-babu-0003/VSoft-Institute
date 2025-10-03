@@ -1,3 +1,4 @@
+
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -15,6 +16,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { BlogPost } from "@/lib/types";
+import { useEffect } from "react";
 
 const formSchema = z.object({
   title: z.string().min(2, "Title must be at least 2 characters."),
@@ -34,24 +36,34 @@ interface BlogPostFormProps {
 }
 
 export function BlogPostForm({ post, onSubmit }: BlogPostFormProps) {
-  const defaultValues = post ? {
-      ...post,
-      tags: post.tags.join(', '),
-      publishedAt: post.publishedAt ? new Date(post.publishedAt).toISOString().split('T')[0] : '',
-  } : {
+  const form = useForm<BlogPostFormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
       title: "",
       excerpt: "",
       content: "",
       image: "",
-      authorId: "instr-1", // Default instructor
+      authorId: "instr-1",
       tags: "",
       publishedAt: new Date().toISOString().split('T')[0],
-  };
-
-  const form = useForm<BlogPostFormValues>({
-    resolver: zodResolver(formSchema),
-    defaultValues,
+    },
   });
+
+  useEffect(() => {
+    if (post) {
+      form.reset({
+        ...post,
+        title: post.title || "",
+        excerpt: post.excerpt || "",
+        content: post.content || "",
+        image: post.image || "",
+        authorId: post.authorId || "instr-1",
+        tags: post.tags?.join(', ') || '',
+        publishedAt: post.publishedAt ? new Date(post.publishedAt).toISOString().split('T')[0] : '',
+      });
+    }
+  }, [post, form]);
+
 
   const handleSubmit = (values: BlogPostFormValues) => {
     onSubmit(values);

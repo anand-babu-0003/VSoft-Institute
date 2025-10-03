@@ -1,3 +1,4 @@
+
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -32,7 +33,10 @@ interface BannerFormProps {
 
 export function BannerForm({ banner, onSubmit }: BannerFormProps) {
   const defaultValues = banner ? {
-      ...banner,
+      headline: banner.headline || "",
+      subheading: banner.subheading || "",
+      imageUrl: banner.imageUrl || "",
+      link: banner.link || "/courses",
   } : {
       headline: "",
       subheading: "",
