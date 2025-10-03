@@ -52,7 +52,7 @@ export default function CourseDetailPage({ params }: { params: { id: string } })
     return <div className="text-center py-24">Course not found</div>;
   }
   
-  const { title, longDescription, image: imageUrl, category, rating, duration, startDate, tags, syllabus, prising } = course;
+  const { title, description, image: imageUrl, category, rating, duration, startDate, tags, syllabus, price } = course;
 
   return (
     <div className="bg-secondary">
@@ -64,7 +64,7 @@ export default function CourseDetailPage({ params }: { params: { id: string } })
               <h1 className="font-headline text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
                 {title}
               </h1>
-              <p className="text-lg text-muted-foreground">{longDescription}</p>
+              <p className="text-lg text-muted-foreground">{description}</p>
               <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
                 <div className="flex items-center gap-1">
                   <Star className="h-4 w-4 text-yellow-500 fill-yellow-500" />
@@ -155,7 +155,7 @@ export default function CourseDetailPage({ params }: { params: { id: string } })
                 <div className="rounded-lg border bg-card p-6 text-card-foreground shadow-sm">
                     <div className="flex items-center justify-between">
                         <h3 className="font-headline text-xl font-semibold flex items-center gap-2"><DollarSign className="h-5 w-5" /> Course Fee</h3>
-                        <p className="text-2xl font-bold text-primary">${prising}</p>
+                        <p className="text-2xl font-bold text-primary">${price}</p>
                     </div>
                 </div>
                 <Button size="lg" className="w-full">

@@ -15,7 +15,7 @@ export interface Course {
   category: CourseCategory;
   description: string;
   longDescription: string;
-  prising: number;
+  price: number;
   duration: string;
   rating: number;
   startDate: string;

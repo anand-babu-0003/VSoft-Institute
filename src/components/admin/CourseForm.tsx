@@ -22,7 +22,7 @@ const formSchema = z.object({
   category: z.string().min(2, "Category is required."),
   description: z.string().min(10, "Description must be at least 10 characters."),
   longDescription: z.string().min(20, "Long description must be at least 20 characters."),
-  prising: z.coerce.number().min(0, "Price must be a positive number."),
+  price: z.coerce.number().min(0, "Price must be a positive number."),
   duration: z.string().min(2, "Duration is required."),
   rating: z.coerce.number().min(0).max(5),
   startDate: z.string().min(1, "Start date is required"),
@@ -45,13 +45,13 @@ export function CourseForm({ course, onSubmit }: CourseFormProps) {
       rating: course.rating || 0,
       instructorId: course.instructorId || '',
       startDate: course.startDate ? new Date(course.startDate).toISOString().split('T')[0] : '',
-      prising: course.prising || 0,
+      price: course.price || 0,
   } : {
       title: "",
       category: "",
       description: "",
       longDescription: "",
-      prising: 0,
+      price: 0,
       duration: "",
       rating: 0,
       startDate: "",
@@ -135,7 +135,7 @@ export function CourseForm({ course, onSubmit }: CourseFormProps) {
         <div className="grid grid-cols-2 gap-4">
             <FormField
                 control={form.control}
-                name="prising"
+                name="price"
                 render={({ field }) => (
                     <FormItem>
                     <FormLabel>Price</FormLabel>
