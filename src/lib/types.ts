@@ -84,3 +84,16 @@ export interface SiteSettings {
     phone: string;
     email: string;
 }
+
+export interface PageContent {
+    id: string;
+    pageId: string;
+    title: string;
+    content: string;
+    sections?: {
+        [key: string]: {
+            title: string;
+            description: string;
+        }
+    };
+}

@@ -349,6 +349,41 @@
         "phone",
         "email"
       ]
+    },
+    "PageContent": {
+      "title": "Page Content",
+      "type": "object",
+      "description": "Represents editable content for a specific page.",
+      "properties": {
+        "pageId": {
+          "type": "string",
+          "description": "The unique identifier for the page (e.g., 'about', 'home')."
+        },
+        "title": {
+          "type": "string",
+          "description": "Main title or headline of the page/section."
+        },
+        "content": {
+          "type": "string",
+          "description": "The main body of text content for the page or section."
+        },
+        "sections": {
+            "type": "object",
+            "description": "An object containing content for various sections on the page.",
+            "additionalProperties": {
+                "type": "object",
+                "properties": {
+                    "title": { "type": "string" },
+                    "description": { "type": "string" }
+                }
+            }
+        }
+      },
+      "required": [
+        "pageId",
+        "title",
+        "content"
+      ]
     }
   },
   "auth": {
@@ -411,6 +446,12 @@
             "$ref": "#/entities/SiteSettings"
         },
         "description": "Stores global site settings. Expects a single document with a known ID."
+    },
+    "/pages/{pageId}": {
+      "schema": {
+        "$ref": "#/entities/PageContent"
+      },
+      "description": "Stores editable content for website pages. The document ID should be the page identifier (e.g., 'about', 'home')."
     }
   }
 }

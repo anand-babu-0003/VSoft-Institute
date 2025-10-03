@@ -13,31 +13,48 @@ import {
 import { Card, CardContent } from "@/components/ui/card";
 import { useCollection } from "@/firebase/firestore/use-collection";
 import { useFirestore } from "@/firebase";
-import { collection } from "firebase/firestore";
+import { collection, doc } from "firebase/firestore";
 import { useMemoFirebase } from "@/firebase/provider";
-import type { Testimonial } from "@/lib/types";
+import type { PageContent, Testimonial } from "@/lib/types";
 import { Skeleton } from "../ui/skeleton";
+import { useDoc } from "@/firebase/firestore/use-doc";
 
 export function TestimonialsSlider() {
   const firestore = useFirestore();
+
+  const homeContentRef = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return doc(firestore, "pages", "home");
+  }, [firestore]);
+  const { data: content, isLoading: isContentLoading } = useDoc<PageContent>(homeContentRef);
 
   const testimonialsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
     return collection(firestore, "testimonials");
   }, [firestore]);
+  const { data: testimonials, isLoading: areTestimonialsLoading } = useCollection<Testimonial>(testimonialsQuery);
 
-  const { data: testimonials, isLoading } = useCollection<Testimonial>(testimonialsQuery);
+  const isLoading = isContentLoading || areTestimonialsLoading;
 
   return (
     <section className="py-16 sm:py-24 bg-background">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="text-center">
-          <h2 className="font-headline text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-            What Our Students Say
-          </h2>
-          <p className="mt-4 text-lg text-muted-foreground">
-            Success stories from VSoft alumni who transformed their careers.
-          </p>
+          {isLoading ? (
+            <>
+              <Skeleton className="h-10 w-1/2 mx-auto" />
+              <Skeleton className="h-6 w-3/4 mx-auto mt-4" />
+            </>
+          ) : content?.sections?.testimonials ? (
+            <>
+              <h2 className="font-headline text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+                {content.sections.testimonials.title}
+              </h2>
+              <p className="mt-4 text-lg text-muted-foreground">
+                {content.sections.testimonials.description}
+              </p>
+            </>
+          ) : null}
         </div>
         <Carousel
           opts={{
@@ -46,7 +63,7 @@ export function TestimonialsSlider() {
           className="w-full max-w-4xl mx-auto mt-12"
         >
           <CarouselContent>
-            {isLoading && [...Array(3)].map((_, i) => (
+            {areTestimonialsLoading && [...Array(3)].map((_, i) => (
                 <CarouselItem key={i} className="md:basis-1/2 lg:basis-1/3">
                     <div className="p-1">
                         <Skeleton className="h-full w-full p-6 flex flex-col items-center justify-center rounded-lg min-h-[300px]" />
