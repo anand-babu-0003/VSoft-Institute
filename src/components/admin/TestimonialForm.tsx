@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { Testimonial } from "@/lib/types";
 import { useEffect } from "react";
+import { TestimonialImageUpload } from "@/components/ui/image-upload-variants";
 
 const formSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters."),
@@ -111,9 +112,13 @@ export function TestimonialForm({ testimonial, onSubmit }: TestimonialFormProps)
             name="photoUrl"
             render={({ field }) => (
                 <FormItem>
-                <FormLabel>Photo URL</FormLabel>
+                <FormLabel>Profile Photo</FormLabel>
                 <FormControl>
-                    <Input placeholder="https://example.com/photo.jpg" {...field} />
+                    <TestimonialImageUpload
+                        value={field.value}
+                        onChange={field.onChange}
+                        onRemove={() => field.onChange('')}
+                    />
                 </FormControl>
                 <FormMessage />
                 </FormItem>

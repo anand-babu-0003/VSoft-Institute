@@ -9,6 +9,8 @@ import { Toaster } from '@/components/ui/toaster';
 import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
+import { AuthProvider } from '@/contexts/AuthContext';
+import { RoyalBlueTheme } from '@/components/theme/RoyalBlueTheme';
 
 
 export default function RootLayout({
@@ -18,31 +20,37 @@ export default function RootLayout({
 }>) {
   const pathname = usePathname();
   const isAdminPage = pathname.startsWith('/admin');
+  const isStudentPage = pathname.startsWith('/student');
+  const isInstructorPage = pathname.startsWith('/instructor');
+  const isDashboardPage = isAdminPage || isStudentPage || isInstructorPage;
 
   return (
-    <html lang="en" className="scroll-smooth">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
-          rel="stylesheet"
-        />
-        <title>VSoft Institute - Premier Tech Education</title>
-        <meta name="description" content="Your gateway to a successful career in tech. Offering courses in Full Stack, Cyber Security, AI, Cloud, and more." />
-      </head>
-      <body
-        className={cn(
-          'min-h-screen bg-background font-body antialiased'
-        )}
-      >
-        <FirebaseClientProvider>
-          {!isAdminPage && <Header />}
-          <main className="flex-1">{children}</main>
-          {!isAdminPage && <Footer />}
-          <Toaster />
-        </FirebaseClientProvider>
-      </body>
-    </html>
+        <html lang="en" className="scroll-smooth">
+          <head>
+            <link rel="preconnect" href="https://fonts.googleapis.com" />
+            <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+            <link
+              href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+              rel="stylesheet"
+            />
+            <title>VSoft Institute - Premier Tech Education</title>
+            <meta name="description" content="Your gateway to a successful career in tech. Offering courses in Full Stack, Cyber Security, AI, Cloud, and more." />
+          </head>
+          <body
+            className={cn(
+              'min-h-screen bg-background font-body antialiased royal-blue-theme'
+            )}
+          >
+            <RoyalBlueTheme />
+            <FirebaseClientProvider>
+              <AuthProvider>
+                {!isDashboardPage && <Header />}
+                <main className="flex-1">{children}</main>
+                {!isDashboardPage && <Footer />}
+                <Toaster />
+              </AuthProvider>
+            </FirebaseClientProvider>
+          </body>
+        </html>
   );
 }

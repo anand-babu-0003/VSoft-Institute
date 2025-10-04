@@ -1,0 +1,390 @@
+/**
+ * @fileoverview Comprehensive Firestore Security Rules for VSoft Institute
+ * 
+ * This ruleset provides complete security coverage for all collections and operations
+ * used throughout the VSoft Institute application.
+ * 
+ * COLLECTIONS COVERED:
+ * - courses: Course information and management
+ * - instructors: Instructor profiles and data
+ * - users: User profiles and authentication data
+ * - blog_posts: Blog articles and content
+ * - testimonials: Customer testimonials
+ * - enquiries: Contact forms and enquiries
+ * - banners: Homepage banner carousel
+ * - settings: Global site settings
+ * - pages: Editable page content
+ * - missions: Mission statements and content
+ * - team_members: Team member profiles
+ * - journey_milestones: Company journey timeline
+ * - user_roles: Role assignments (admin/instructor)
+ * - notifications: User notifications
+ * - enrollments: Course enrollments
+ * - assignments: Course assignments
+ * - submissions: Assignment submissions
+ * - batches: Course batches
+ * - roles_admin: Admin role assignments
+ * 
+ * SECURITY PRINCIPLES:
+ * 1. Public read access for content collections (courses, blog_posts, etc.)
+ * 2. Authenticated users can create enquiries
+ * 3. Users can only access their own data (users, enrollments, submissions)
+ * 4. Admins have full access to all collections
+ * 5. Instructors can access their own courses and student data
+ * 6. Role-based access control with proper validation
+ */
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===== HELPER FUNCTIONS =====
+    
+    /**
+     * @description Checks if the user is signed in
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * @description Checks if the user is the owner of the document
+     */
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+
+    /**
+     * @description Checks if the user is an admin
+     */
+    function isAdmin() {
+      return exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid)) || 
+             request.auth.uid == "Fy0uh8hKDSXz0RMQA4zkgf5JcgY2"; // Bootstrap admin
+    }
+
+    /**
+     * @description Checks if the user is an instructor
+     */
+    function isInstructor() {
+      return exists(/databases/$(database)/documents/user_roles/$(request.auth.uid)) &&
+             get(/databases/$(database)/documents/user_roles/$(request.auth.uid)).data.role == 'instructor';
+    }
+
+    /**
+     * @description Checks if the user is a student
+     */
+    function isStudent() {
+      return exists(/databases/$(database)/documents/user_roles/$(request.auth.uid)) &&
+             get(/databases/$(database)/documents/user_roles/$(request.auth.uid)).data.role == 'student';
+    }
+
+    /**
+     * @description Checks if the user is admin or instructor
+     */
+    function isAdminOrInstructor() {
+      return isAdmin() || isInstructor();
+    }
+
+    /**
+     * @description Checks if the user is admin, instructor, or student
+     */
+    function isAuthenticated() {
+      return isAdmin() || isInstructor() || isStudent();
+    }
+
+    /**
+     * @description Validates that required fields are present
+     */
+    function hasRequiredFields(fields) {
+      return fields.hasAll(['name', 'email', 'createdAt', 'updatedAt']);
+    }
+
+    /**
+     * @description Validates email format
+     */
+    function isValidEmail(email) {
+      return email.matches('.*@.*\\..*');
+    }
+
+    // ===== PUBLIC CONTENT COLLECTIONS =====
+
+    /**
+     * @description Rules for courses collection
+     * @path /courses/{courseId}
+     * @allow (get, list): Anyone can read courses
+     * @allow (create, update, delete): Only admins can modify courses
+     */
+    match /courses/{courseId} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    /**
+     * @description Rules for instructors collection
+     * @path /instructors/{instructorId}
+     * @allow (get, list): Anyone can read instructor profiles
+     * @allow (create, update, delete): Only admins can modify instructor profiles
+     */
+    match /instructors/{instructorId} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    /**
+     * @description Rules for blog_posts collection
+     * @path /blog_posts/{blogPostId}
+     * @allow (get, list): Anyone can read blog posts
+     * @allow (create, update, delete): Only admins can modify blog posts
+     */
+    match /blog_posts/{blogPostId} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    /**
+     * @description Rules for testimonials collection
+     * @path /testimonials/{testimonialId}
+     * @allow (get, list): Anyone can read testimonials
+     * @allow (create, update, delete): Only admins can modify testimonials
+     */
+    match /testimonials/{testimonialId} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    /**
+     * @description Rules for banners collection
+     * @path /banners/{bannerId}
+     * @allow (get, list): Anyone can read banners
+     * @allow (create, update, delete): Only admins can modify banners
+     */
+    match /banners/{bannerId} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    /**
+     * @description Rules for settings collection
+     * @path /settings/{settingId}
+     * @allow (get, list): Anyone can read settings
+     * @allow (create, update, delete): Only admins can modify settings
+     */
+    match /settings/{settingId} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    /**
+     * @description Rules for pages collection
+     * @path /pages/{pageId}
+     * @allow (get, list): Anyone can read page content
+     * @allow (create, update, delete): Only admins can modify page content
+     */
+    match /pages/{pageId} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    /**
+     * @description Rules for missions collection
+     * @path /missions/{missionId}
+     * @allow (get, list): Anyone can read mission content
+     * @allow (create, update, delete): Only admins can modify mission content
+     */
+    match /missions/{missionId} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    /**
+     * @description Rules for team_members collection
+     * @path /team_members/{memberId}
+     * @allow (get, list): Anyone can read team member profiles
+     * @allow (create, update, delete): Only admins can modify team member profiles
+     */
+    match /team_members/{memberId} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    /**
+     * @description Rules for journey_milestones collection
+     * @path /journey_milestones/{milestoneId}
+     * @allow (get, list): Anyone can read journey milestones
+     * @allow (create, update, delete): Only admins can modify journey milestones
+     */
+    match /journey_milestones/{milestoneId} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    /**
+     * @description Rules for batches collection
+     * @path /batches/{batchId}
+     * @allow (get, list): Anyone can read batch information
+     * @allow (create, update, delete): Only admins can modify batch information
+     */
+    match /batches/{batchId} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // ===== ENQUIRIES COLLECTION =====
+
+    /**
+     * @description Rules for enquiries collection
+     * @path /enquiries/{enquiryId}
+     * @allow (get, list): Anyone can read enquiries
+     * @allow (create): Only authenticated users can create enquiries
+     * @allow (update, delete): Only admins can modify enquiries
+     */
+    match /enquiries/{enquiryId} {
+      allow get, list: if true;
+      allow create: if isSignedIn() && 
+                      isValidEmail(request.resource.data.email) &&
+                      request.resource.data.keys().hasAll(['name', 'email', 'category', 'message', 'status', 'priority', 'source', 'createdAt', 'updatedAt']);
+      allow update, delete: if isAdmin();
+    }
+
+    // ===== USER MANAGEMENT COLLECTIONS =====
+
+    /**
+     * @description Rules for users collection
+     * @path /users/{userId}
+     * @allow (get): Users can read their own profile, admins can read all profiles
+     * @allow (list): Only admins can list users
+     * @allow (create): Users can create their own profile
+     * @allow (update): Users can update their own profile, admins can update any profile
+     * @allow (delete): Only admins can delete user profiles
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isOwner(userId) && 
+                      isValidEmail(request.resource.data.email) &&
+                      request.resource.data.keys().hasAll(['uid', 'name', 'email', 'role', 'createdAt', 'updatedAt', 'isActive']);
+      allow update: if (isOwner(userId) || isAdmin()) && 
+                      isValidEmail(request.resource.data.email);
+      allow delete: if isAdmin();
+    }
+
+    /**
+     * @description Rules for user_roles collection
+     * @path /user_roles/{userId}
+     * @allow (get): Users can read their own role, admins can read all roles
+     * @allow (list): Only admins can list roles
+     * @allow (create, update, delete): Only admins can modify roles
+     */
+    match /user_roles/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+
+    /**
+     * @description Rules for roles_admin collection
+     * @path /roles_admin/{userId}
+     * @allow (get): Authenticated users can read admin roles
+     * @allow (list): Only admins can list admin roles
+     * @allow (create, update, delete): Only admins can modify admin roles
+     */
+    match /roles_admin/{userId} {
+      allow get: if isSignedIn();
+      allow list: if isAdmin();
+      allow create, update, delete: if isAdmin() || request.auth.uid == "Fy0uh8hKDSXz0RMQA4zkgf5JcgY2";
+    }
+
+    // ===== NOTIFICATION SYSTEM =====
+
+    /**
+     * @description Rules for notifications collection
+     * @path /notifications/{notificationId}
+     * @allow (get, list): Users can read their own notifications, admins can read all
+     * @allow (create, update, delete): Only admins can modify notifications
+     */
+    match /notifications/{notificationId} {
+      allow get, list: if isOwner(resource.data.userId) || isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // ===== COURSE ENROLLMENT SYSTEM =====
+
+    /**
+     * @description Rules for enrollments collection
+     * @path /enrollments/{enrollmentId}
+     * @allow (get, list): Users can read their own enrollments, admins can read all
+     * @allow (create): Users can create their own enrollments
+     * @allow (update, delete): Only admins can modify enrollments
+     */
+    match /enrollments/{enrollmentId} {
+      allow get, list: if isOwner(resource.data.userId) || isAdmin();
+      allow create: if isOwner(request.resource.data.userId) && 
+                      request.resource.data.keys().hasAll(['userId', 'courseId', 'enrolledAt', 'status']);
+      allow update, delete: if isAdmin();
+    }
+
+    /**
+     * @description Rules for assignments collection
+     * @path /assignments/{assignmentId}
+     * @allow (get, list): Anyone can read assignments
+     * @allow (create, update, delete): Only admins and instructors can modify assignments
+     */
+    match /assignments/{assignmentId} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdminOrInstructor();
+    }
+
+    /**
+     * @description Rules for submissions collection
+     * @path /submissions/{submissionId}
+     * @allow (get, list): Users can read their own submissions, admins can read all
+     * @allow (create): Users can create their own submissions
+     * @allow (update, delete): Only admins can modify submissions
+     */
+    match /submissions/{submissionId} {
+      allow get, list: if isOwner(resource.data.userId) || isAdmin();
+      allow create: if isOwner(request.resource.data.userId) && 
+                      request.resource.data.keys().hasAll(['userId', 'assignmentId', 'submittedAt', 'status']);
+      allow update, delete: if isAdmin();
+    }
+
+    // ===== ADDITIONAL VALIDATION RULES =====
+
+    /**
+     * @description Global validation for all documents
+     * Ensures proper data structure and prevents malicious data
+     */
+    function validateDocument() {
+      // Prevent documents from being too large
+      return request.resource.size() < 1048576; // 1MB limit
+    }
+
+    /**
+     * @description Validate timestamp fields
+     */
+    function validateTimestamps() {
+      return request.resource.data.createdAt is string &&
+             request.resource.data.updatedAt is string &&
+             request.resource.data.createdAt <= request.resource.data.updatedAt;
+    }
+
+    /**
+     * @description Validate required string fields are not empty
+     */
+    function validateRequiredStrings(fields) {
+      return fields.hasAll(request.resource.data.keys()) &&
+             request.resource.data[fields[0]] is string &&
+             request.resource.data[fields[0]].size() > 0;
+    }
+
+    // ===== CATCH-ALL RULE =====
+    
+    /**
+     * @description Default deny rule for any unmatched paths
+     * This ensures that any new collections are explicitly denied by default
+     */
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

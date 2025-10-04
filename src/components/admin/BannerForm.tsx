@@ -16,6 +16,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { Banner } from "@/lib/types";
+import { ImageUpload } from "@/components/ui/image-upload";
 
 const formSchema = z.object({
   headline: z.string().min(5, "Headline must be at least 5 characters."),
@@ -87,9 +88,15 @@ export function BannerForm({ banner, onSubmit }: BannerFormProps) {
           name="imageUrl"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Image URL</FormLabel>
+              <FormLabel>Banner Image</FormLabel>
               <FormControl>
-                <Input placeholder="https://example.com/banner-image.jpg" {...field} />
+                <ImageUpload
+                  value={field.value}
+                  onChange={field.onChange}
+                  onRemove={() => field.onChange('')}
+                  maxSize={10}
+                  folder="banner-images"
+                />
               </FormControl>
               <FormMessage />
             </FormItem>

@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { BlogPost } from "@/lib/types";
 import { useEffect } from "react";
+import { BlogImageUpload } from "@/components/ui/image-upload-variants";
 
 const formSchema = z.object({
   title: z.string().min(2, "Title must be at least 2 characters."),
@@ -120,9 +121,13 @@ export function BlogPostForm({ post, onSubmit }: BlogPostFormProps) {
           name="image"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Image URL</FormLabel>
+              <FormLabel>Blog Post Image</FormLabel>
               <FormControl>
-                <Input placeholder="https://example.com/image.jpg" {...field} />
+                <BlogImageUpload
+                  value={field.value}
+                  onChange={field.onChange}
+                  onRemove={() => field.onChange('')}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>

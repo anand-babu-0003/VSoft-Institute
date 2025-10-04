@@ -19,6 +19,7 @@ import type { Course } from "@/lib/types";
 import { useEffect } from "react";
 import { Card, CardHeader, CardTitle, CardContent } from "../ui/card";
 import { Trash } from "lucide-react";
+import { CourseImageUpload } from "@/components/ui/image-upload-variants";
 
 const syllabusSchema = z.object({
   title: z.string().min(1, "Syllabus title is required"),
@@ -226,9 +227,13 @@ export function CourseForm({ course, onSubmit }: CourseFormProps) {
             name="image"
             render={({ field }) => (
                 <FormItem>
-                <FormLabel>Image URL</FormLabel>
+                <FormLabel>Course Image</FormLabel>
                 <FormControl>
-                    <Input placeholder="https://example.com/image.png" {...field} />
+                    <CourseImageUpload
+                        value={field.value}
+                        onChange={field.onChange}
+                        onRemove={() => field.onChange('')}
+                    />
                 </FormControl>
                 <FormMessage />
                 </FormItem>

@@ -26,54 +26,60 @@ export function BlogPostCard({ post }: BlogPostCardProps) {
   const { data: author } = useDoc<Instructor>(authorRef);
 
   return (
-    <Card className="flex flex-col overflow-hidden transition-shadow duration-300 hover:shadow-xl">
-      <CardHeader className="p-0">
+    <Card className="group flex flex-col overflow-hidden transition-all duration-300 hover:shadow-2xl hover:scale-105 border-0 shadow-lg bg-white">
+      <CardHeader className="p-0 relative">
         <Link href={`/blog/${post.id}`} className="block">
           {post.image && (
-            <div className="relative aspect-video w-full">
+            <div className="relative aspect-video w-full overflow-hidden">
               <Image
                 src={post.image}
                 alt={post.title}
                 fill
-                className="object-cover"
+                className="object-cover transition-transform duration-300 group-hover:scale-110"
               />
+              <div className="absolute inset-0 bg-gradient-to-t from-royal-900/20 via-transparent to-transparent" />
             </div>
           )}
         </Link>
       </CardHeader>
       <CardContent className="flex flex-1 flex-col p-6">
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 mb-4">
           {post.tags.map((tag) => (
-            <Badge key={tag} variant="secondary">
+            <Badge key={tag} className="bg-royal-100 text-royal-700 hover:bg-royal-200 text-xs font-medium">
               {tag}
             </Badge>
           ))}
         </div>
-        <Link href={`/blog/${post.id}`} className="mt-4 block">
-          <h3 className="font-headline text-xl font-semibold text-foreground hover:text-primary">
+        <Link href={`/blog/${post.id}`} className="block">
+          <h3 className="font-headline text-xl font-bold text-royal-900 hover:text-royal-700 transition-colors duration-200 line-clamp-2">
             {post.title}
           </h3>
         </Link>
-        <p className="mt-2 flex-grow text-sm text-muted-foreground">
+        <p className="mt-3 flex-grow text-royal-600 leading-relaxed line-clamp-3">
           {post.excerpt}
         </p>
       </CardContent>
-      <CardFooter className="flex items-center justify-between p-6 pt-0">
+      <CardFooter className="flex items-center justify-between p-6 pt-0 border-t border-royal-100">
         <div className="flex items-center gap-3">
-          <Avatar>
+          <Avatar className="h-10 w-10 border-2 border-royal-200">
             {author?.photoUrl && <AvatarImage src={author.photoUrl} alt={author.name} />}
-            <AvatarFallback>{author ? author.name.charAt(0) : <User />}</AvatarFallback>
+            <AvatarFallback className="bg-royal-100 text-royal-700 font-semibold">
+              {author ? author.name.charAt(0) : <User className="h-5 w-5" />}
+            </AvatarFallback>
           </Avatar>
           <div>
-            <p className="text-sm font-semibold">{author?.name || 'VSoft Team'}</p>
-            <div className="flex items-center gap-1 text-xs text-muted-foreground">
+            <p className="text-sm font-semibold text-royal-900">{author?.name || 'VSoft Team'}</p>
+            <div className="flex items-center gap-1 text-xs text-royal-500">
               <Calendar className="h-3 w-3" />
               <span>{new Date(post.publishedAt).toLocaleDateString()}</span>
             </div>
           </div>
         </div>
-        <Link href={`/blog/${post.id}`} className="text-sm font-semibold text-primary hover:underline">
-          Read More
+        <Link 
+          href={`/blog/${post.id}`} 
+          className="text-sm font-semibold text-royal-600 hover:text-royal-700 hover:underline transition-colors duration-200"
+        >
+          Read More →
         </Link>
       </CardFooter>
     </Card>
